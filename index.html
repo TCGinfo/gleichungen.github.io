@@ -1,918 +1,429 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<title>Lernpfad Quadratische Gleichungen</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafisches Ableiten</title>
 <style>
-body{
-  font-family:'Segoe UI',sans-serif;
-  background:linear-gradient(135deg,#4facfe,#00f2fe);
-  min-height:100vh;
-  margin:0;
-  display:flex;
-  justify-content:center;
-  align-items:center;
+/* Bildschirmgestaltung: ruhiges, kontrastreiches Arbeitsblatt-Layout.
+   Die Lernlogik, SVG-Geometrie und Zeichenwerkzeuge bleiben unverändert. */
+:root {
+  color-scheme: light;
+  --ink: #172534;
+  --muted: #4d5b68;
+  --accent: #244c70;
+  --accent-dark: #193751;
+  --paper: #fff;
+  --canvas: #f3f5f6;
+  --line: #cdd5dd;
+  --soft: #e8edf2;
+  --good: #24633e;
+  --bad: #983b31;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
-.card{
-  background:#fff;
-  padding:25px;
-  border-radius:20px;
-  box-shadow:0 10px 30px rgba(0,0,0,.2);
-  width:980px;
-  display:flex;
-  gap:20px;
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-size: 19px; line-height: 1.55; font-weight: 450; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1440px; margin: auto; padding: 18px 34px 16px; border-bottom: 1px solid var(--line); }
+header h1 { font-size: clamp(20px, 2.4vw, 25px); line-height: 1.25; font-weight: 700; letter-spacing: -.025em; margin: 0; }
+header button { font-size: 16px; font-weight: 600; min-height: 44px; padding: 8px 13px; border: 1px solid #aebbc7; background: var(--paper); border-radius: 6px; color: var(--accent); }
+main { max-width: 1440px; margin: 0 auto; padding: 28px 34px 48px; }
+h2 { font-size: clamp(25px, 3.2vw, 36px); line-height: 1.2; letter-spacing: -.025em; margin: 0; font-weight: 700; }
+h3 { font-weight: 700; }
+p { margin: 0 0 14px; }
+strong { font-weight: 700; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, .draw-enabled:focus-visible { outline: 3px solid #326b9b; outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .53; }
+.stagehead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 13px; border-bottom: 2px solid var(--accent); }
+.counter { font-size: 16px; font-weight: 650; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.task { font-size: 20px; font-weight: 550; line-height: 1.5; max-width: 1050px; margin: 18px 0 24px; }
+.math { font-family: Georgia, "Times New Roman", serif; font-style: normal; font-size: 1.12em; }
+.graphlabel { margin: 0 0 6px; text-align: center; font: normal 600 24px/1.35 Georgia, "Times New Roman", serif; color: var(--ink); }
+.source { width: 100%; max-width: 510px; margin: 0 auto 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 12px 10px; min-width: 0; }
+.graphbox { position: relative; width: 100%; }
+.gesture-hand { position: absolute; top: 10px; right: 12px; z-index: 3; font-size: 28px; line-height: 1; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.22)); animation: gestureHand 1.6s ease-in-out infinite; }
+@keyframes gestureHand { 0%,100% { transform: translate(0,0) rotate(-6deg); opacity: .9; } 35% { transform: translate(-10px, 6px) rotate(2deg); opacity: 1; } 70% { transform: translate(-2px, 11px) rotate(-10deg); opacity: .96; } }
+.graph { display: block; width: 100%; height: auto; aspect-ratio: auto; overflow: hidden; }
+.source .graph { max-height: 540px; }
+.graph g[font-family] { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 13.3px; font-weight: 600; fill: #344453; stroke: #fff; }
+.graph > g[stroke="#d8d8d8"] { stroke: #d3dae0; stroke-width: .8; }
+.graph > g[stroke="#555"] { stroke: #536171; stroke-width: 1.3; }
+.graph > g[clip-path] > path { stroke-width: 2.6; }
+fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+legend { padding: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.review-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); align-items: start; gap: 22px; margin: 0 auto; }
+.review-layout .source { position: sticky; top: 16px; margin: 0 auto; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; }
+.choice { display: block; position: relative; min-width: 0; padding: 10px 9px 7px; background: var(--paper); border: 1px solid #b8c5d0; border-radius: 7px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.choice input { appearance: auto; -webkit-appearance: radio; width: 22px; height: 22px; margin: 2px 9px 3px 4px; accent-color: var(--accent); vertical-align: middle; cursor: pointer; }
+.choice .letter { font-size: 18px; font-weight: 700; line-height: 1.6; }
+.choice .graph { max-height: 385px; }
+.choice:has(input:checked):not(.correct):not(.incorrect) { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: #edf3f8; }
+.choice:has(input:focus-visible) { outline: 3px solid #326b9b; outline-offset: 3px; }
+.choice.correct { border-color: var(--good); box-shadow: inset 0 0 0 2px var(--good); background: var(--paper); }
+.choice.correct .letter::after { content: ' – richtig'; color: var(--good); font-weight: 650; }
+.choice.incorrect { border-color: var(--bad); box-shadow: inset 0 0 0 2px var(--bad); background: var(--paper); }
+.choice:has(input:disabled) { cursor: default; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+button.btn { background: var(--paper); color: var(--accent-dark); font-size: 18px; font-weight: 650; line-height: 1.3; border: 1px solid #a6b5c3; border-radius: 6px; padding: 13px 20px; min-height: 50px; max-width: 100%; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (hover: hover) { button.btn:hover:not(:disabled), header button:hover { background: #e6edf3; } button.primary:hover:not(:disabled) { background: var(--accent-dark); } .choice:not(:has(input:disabled)):hover { border-color: var(--accent); } }
+.feedback { font-size: 19px; font-weight: 650; margin: 0; }
+.feedback:empty { display: none; }
+.feedback.ok { color: var(--good); }
+.feedback.no { color: var(--bad); }
+.rule { border-top: 2px solid var(--line); padding: 22px 0 0; margin-top: 28px; scroll-margin-top: 20px; }
+.rule p { max-width: 1060px; margin-bottom: 12px; }
+.rule p:first-child strong { font-size: 23px; line-height: 1.35; }
+.rule h3 { margin: 0 0 12px; font-size: 24px; line-height: 1.3; }
+.hint { border-left: 4px solid var(--accent); padding: 18px 20px; margin-top: 18px; background: var(--paper); }
+.hint p { margin: 0; }
+.smalllink { background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; font-size: 16px; font-weight: 600; color: var(--accent); padding: 10px 2px; min-height: 44px; text-align: left; }
+.bottom { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 22px; }
+.intro, .finish { max-width: 800px; margin: clamp(20px, 6vh, 60px) auto; background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 7px; padding: clamp(24px, 5vw, 54px); }
+.intro h2, .finish h2 { font-size: clamp(29px, 4vw, 43px); margin-bottom: 22px; }
+.intro p, .finish p { max-width: 670px; }
+.intro .actions, .finish .actions { margin-top: 28px; }
+.worksheet { display: none; }
+/* Tangenten und freie Zeichnungen: große, gut erreichbare Bedienelemente. */
+ .tangent-source { max-width: 760px; }
+.tangent-source .graph { max-height: 760px; }
+.graph.draw-enabled, .sketch-svg { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.drawing-tools { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 9px 0 4px; }
+.drawing-note { color: var(--muted); font-size: 17px; font-weight: 500; text-align: center; margin: 5px 0 10px; line-height: 1.45; }
+.drawing-tools .btn { font-size: 16px; min-height: 48px; padding: 10px 16px; }
+.drawing-status { font-size: 16px; color: var(--muted); text-align: center; margin: 0; }
+.drawing-status:empty { display: none; }
+/* Lösung und Fehleranalyse: symmetrischer, unmittelbarer Graphenvergleich. */
+.review-layout.is-review, .review-layout.is-success { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1140px; gap: 20px; align-items: start; }
+.is-review .source, .is-success .source { position: static; max-width: 540px; width: 100%; padding: 12px; }
+.is-review .choices, .is-success .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 540px; margin: 0 auto; }
+.is-review .choice.incorrect, .is-success .choice.correct { grid-column: 1/-1; grid-row: 1; width: 100%; padding: 12px; cursor: default; }
+.is-review .source .graph, .is-success .source .graph, .is-review .choice.incorrect .graph, .is-success .choice.correct .graph { max-height: 540px; }
+.is-review .choice.incorrect .letter, .is-success .choice.correct .letter { display: block; text-align: center; font-size: 20px; font-weight: 650; line-height: 1.6; margin-bottom: 6px; }
+.is-review .source .graphlabel, .is-success .source .graphlabel { font-size: 24px; line-height: 1.34; }
+.is-review .choice:not(.incorrect), .is-success .choice:not(.correct) { opacity: .30; pointer-events: none; cursor: default; box-shadow: none; padding: 4px; }
+.is-review .choice:not(.incorrect) .graph, .is-success .choice:not(.correct) .graph { max-height: 150px; }
+.is-review .choice:not(.incorrect) .letter, .is-success .choice:not(.correct) .letter { font-size: 15px; }
+.is-review .choice input, .is-success .choice input { display: none; }
+.is-review .tangent-source, .is-success .tangent-source { display: flex; flex-direction: column; }
+.is-review .tangent-source .drawing-note, .is-success .tangent-source .drawing-note { order: 2; }
+.is-review .tangent-source .drawing-tools, .is-success .tangent-source .drawing-tools { order: 3; }
+.is-review .tangent-source .drawing-status, .is-success .tangent-source .drawing-status { order: 4; }
+.review-layout.is-review .choice.incorrect .letter::after { content: ' – deine Auswahl'; color: var(--bad); font-weight: 650; }
+.review-feedback { border-left: 4px solid var(--bad); background: var(--paper); padding: 20px 24px; margin: 24px 0 0; border-radius: 0 6px 6px 0; }
+.review-feedback .feedback { font-size: 21px; color: var(--bad); margin: 0 0 8px; }
+.review-question { color: var(--ink); font-weight: 550; font-size: 20px; }
+.review-feedback .legend-note { font-size: 16px; color: var(--muted); margin: 0; }
+.review-feedback .actions { margin-top: 15px; }
+/* Tippansicht: beide Paare als klare Vergleichsfläche. */
+.hint-comparison { max-width: 1140px; margin: 0 auto; }
+.hint-pair { background: var(--paper); border: 1px solid var(--line); border-radius: 7px; margin: 0 0 18px; padding: 16px 20px 12px; }
+.hint-pair h3 { font-size: 19px; font-weight: 700; margin: 0 0 10px; color: var(--muted); }
+.hint-pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.hint-graph { width: 100%; max-width: 460px; margin: auto; min-width: 0; }
+.hint-graph .graph { max-height: 410px; }
+.hint-large { background: var(--paper); border-left: 4px solid var(--accent); padding: 22px 26px; margin: 24px 0; font-size: 23px; font-weight: 550; line-height: 1.5; }
+.hint-large h3 { color: var(--accent); font-size: 27px; line-height: 1.2; margin: 0 0 10px; }
+.hint-large p { margin: 0; }
+/* Zusatzaufgaben */
+.bonus-source { max-width: 510px; }
+.bonus-nav { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px; }
+.sketch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: 18px auto; }
+.sketch-card { background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 16px; min-width: 0; }
+.sketch-card .graphlabel { font-size: 20px; }
+.sketch-area { max-width: 470px; margin: auto; }
+.sketch-card .actions { gap: 8px; justify-content: center; }
+.example-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 1100px; margin: 18px auto; }
+.example-grid > div { background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 12px 8px; min-width: 0; }
+.example-grid .graph { max-height: 430px; }
+.formula-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.formula-entry label { font: 24px/1.4 Georgia, serif; }
+.formula-entry input, #reflection { font: inherit; border: 1px solid #93a4b4; border-radius: 5px; background: var(--paper); color: var(--ink); padding: 12px 14px; min-height: 50px; }
+.formula-entry input { width: 230px; max-width: 100%; }
+#reflection { display: block; width: 100%; max-width: 850px; margin-top: 10px; resize: vertical; }
+.term-summary { font: 25px/1.7 Georgia, serif; background: var(--paper); border-left: 4px solid var(--accent); padding: 18px 22px; margin: 20px 0; max-width: 850px; }
+/* iPad im Hochformat: volle Breite für lesbare Auswahlgraphen. */
+@media (max-width: 959px) {
+  header { padding: 15px 24px; }
+  main { padding: 23px 24px 40px; }
+  .review-layout:not(.is-review):not(.is-success) { display: block; }
+  .review-layout:not(.is-review):not(.is-success) .source { position: static; max-width: 460px; margin: 0 auto 20px; }
+  .choices { max-width: 820px; margin: auto; }
+  .choice .graph { max-height: 440px; }
+  .source .graph { max-height: 475px; }
+  .review-layout .tangent-source .graph { max-height: 700px; }
+  .is-review .source .graph, .is-success .source .graph, .is-review .choice.incorrect .graph, .is-success .choice.correct .graph { max-height: 560px; }
 }
-.levelNav{
-  width:150px;
-  background:#f7f7f7;
-  border-radius:12px;
-  padding:12px;
-  font-size:14px;
+@media (max-width: 620px) {
+  body { font-size: 17px; }
+  header { padding: 12px 16px; gap: 8px; }
+  header h1 { font-size: 19px; }
+  header button { font-size: 14px; padding: 7px 9px; }
+  main { padding: 18px 14px 32px; }
+  h2 { font-size: 26px; }
+  .stagehead { gap: 8px; align-items: flex-start; }
+  .counter { font-size: 14px; white-space: normal; text-align: right; }
+  .task { font-size: 18px; margin: 15px 0 18px; }
+  .source { padding: 10px 6px 8px; }
+  .choices { gap: 8px; }
+  .choice { padding: 7px 3px 4px; }
+  .choice .letter { font-size: 17px; }
+  .choice input { width: 20px; height: 20px; margin-right: 5px; }
+  .choice .graph { max-height: 335px; }
+  .source .graph { max-height: 470px; }
+  .actions { gap: 9px; }
+  button.btn { font-size: 17px; padding: 12px 14px; min-height: 48px; }
+  .review-layout.is-review, .review-layout.is-success { grid-template-columns: 1fr; gap: 14px; }
+  .is-review .source, .is-success .source, .is-review .choices, .is-success .choices { max-width: 440px; }
+  .is-review .choice:not(.incorrect) .graph, .is-success .choice:not(.correct) .graph { max-height: 125px; }
+  .review-feedback { padding: 15px; }
+  .review-question { font-size: 18px; }
+  .hint-pair { padding: 12px 6px 8px; }
+  .hint-pair h3 { padding-left: 8px; }
+  .hint-pair-grid { gap: 5px; }
+  .hint-large { padding: 17px; font-size: 20px; }
+  .hint-large h3 { font-size: 24px; }
+  .sketch-grid { grid-template-columns: 1fr; gap: 12px; }
+  .example-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .term-summary { font-size: 21px; padding: 12px; }
+  .intro, .finish { padding: 24px 18px; }
 }
-.levelNav h4{margin:0 0 10px 0;}
-.levelItem{
-  background:white;
-  border-radius:9px;
-  padding:9px;
-  margin:7px 0;
-  cursor:pointer;
-  box-shadow:0 2px 5px rgba(0,0,0,.12);
-  font-weight:600;
+@media (pointer: coarse) { .smalllink, header button { min-height: 48px; } .choice input { width: 24px; height: 24px; } }
+@media print {
+  body { background: #fff; color: #000; font: 12pt/1.4 Arial,sans-serif; }
+  header, main { display: none !important; }
+  .worksheet { display: block; }
+  .worksheet h1 { font-size: 20pt; margin: 0 0 6mm; }
+  .worksheet .name { display: flex; justify-content: space-between; margin: 5mm 0 7mm; }
+  .worksheet .ruleprint { break-inside: avoid; margin: 8mm 0; }
+  .worksheet h2 { font-size: 13pt; margin: 0 0 2mm; }
+  .worksheet .line { height: 9mm; border-bottom: 1px solid #aaa; }
+  @page { size: A4; margin: 16mm; }
 }
-.levelItem:hover{background:#eef7ff;transform:scale(1.02);}
-.levelItem.active{background:#d7ecff;border:2px solid #1e88e5;}
-.levelItem.done::after{content:' ✓';color:#1b5e20;font-weight:bold;}
-.modeBox{
-  margin-top:16px;
-  background:#333;
-  color:white;
-  border-radius:10px;
-  padding:11px;
-  text-align:center;
-  cursor:pointer;
-  font-weight:700;
-  box-shadow:0 2px 5px rgba(0,0,0,.18);
-}
-.modeBox:hover{transform:scale(1.02);background:#1e88e5;}
-.left{flex:2;}
-.right{
-  flex:1;
-  background:#f7f7f7;
-  padding:12px;
-  border-radius:12px;
-  font-size:14px;
-  display:none;
-}
-.progress{
-  height:10px;
-  background:#eee;
-  border-radius:10px;
-  margin-bottom:15px;
-  overflow:hidden;
-}
-.progress-bar{
-  height:100%;
-  background:#4CAF50;
-  width:0%;
-  transition:width .3s;
-}
-.math{
-  font-family:monospace;
-  background:#f7f7f7;
-  padding:12px;
-  border-radius:10px;
-  margin-bottom:10px;
-  line-height:1.8;
-}
-.eqline{
-  display:flex;
-  justify-content:space-between;
-  gap:18px;
-}
-.operation{color:#555;white-space:nowrap;}
-.prompt{font-weight:bold;margin:10px 0 8px;}
-.sqrtExpression{display:inline-flex;align-items:flex-start;gap:3px;vertical-align:middle;}
-.sqrtSymbol{font-size:2.2em;line-height:.85;transform:scaleY(1.25);display:inline-block;}
-.sqrtRadicand{border-top:2px solid #333;padding:4px 8px 0;display:inline-block;min-height:1.4em;}
-button{
-  width:100%;
-  margin:6px 0;
-  padding:11px;
-  border:none;
-  border-radius:10px;
-  cursor:pointer;
-  font-size:15px;
-  transition:.15s;
-}
-button:hover{transform:scale(1.02);}
-.restart,.darkBtn{background:#333;color:white;}
-.feedback{color:#c62828;font-weight:bold;margin-top:10px;}
-.specialHint{color:#c62828;font-weight:bold;font-size:18px;margin:12px 0;}
-.inputArea{background:#fff8e1;padding:12px;border-radius:10px;margin-top:10px;}
-input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;margin:6px 0;}
-.descItem{margin:8px 0;}
-.smallHint{color:#666;font-size:13px;}
-.finishBig{font-size:30px;font-weight:bold;text-align:center;margin:18px 0;color:#1b5e20;}
-.worksheet{background:#fff;padding:14px;border-radius:14px;}
-.worksheetTitle{font-size:24px;margin-bottom:15px;}
-.pieces{position:relative;height:420px;background:#fafafa;border-radius:12px;padding:10px;overflow:hidden;}
-.piece{position:absolute;padding:11px 14px;border-radius:6px;font-size:20px;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.22);transform:rotate(var(--rot));white-space:nowrap;}
-.orange{background:#ffc46b;left:20px;top:22px;}
-.blue{background:#69c8ec;left:250px;top:28px;}
-.green{background:#b9df78;left:490px;top:34px;}
-.yellow{background:#ffd95f;left:25px;top:180px;font-size:18px;}
-.red{background:#ff8b84;left:25px;top:250px;font-size:18px;}
-.gray{background:#cfdce5;left:25px;top:320px;font-size:18px;}
-.bubble,.letterBubble{display:inline-block;background:#fff;border-radius:50%;padding:4px 10px;margin-right:8px;}
-.letterBubble{background:#1e88e5;color:white;margin-left:10px;margin-right:0;}
-.matchRow{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:18px;}
-.matchRow input{width:80px;margin:0;}
-.success{color:#1b5e20;font-weight:bold;margin-top:10px;}
+
+/* Klar erkennbare Arbeitsaufträge, auch bei Touch-Bedienung. */
+.math { font-family: inherit; font-size: inherit; font-style: normal; }
+.graphlabel { font-family: inherit; font-style: normal; }
+.graph text, .formula-entry label { font-style: normal; }
+.focus-instruction { margin: -12px 0 24px; padding: 12px 16px; border-left: 4px solid #244c70; background: #e8eff5; color: #193751; font-size: 19px; line-height: 1.5; font-weight: 550; }
+.focus-instruction strong { color: #174e80; font-weight: 750; }
+.tangent-instruction { border: 1px solid #aebfce; background: #edf3f8; padding: 12px 14px; margin: 8px 0 12px; text-align: left; color: #193751; font-size: 16px; line-height: 1.45; }
+.tangent-instruction strong { display: block; font-size: 20px; margin-bottom: 5px; }
+.tangent-instruction p { margin: 0; }
+.is-review .tangent-instruction, .is-success .tangent-instruction { order: 2; }
+.reverse-heading { font-size: 19px; font-weight: 700; color: #244c70; margin: 0 0 10px; }
+@media (max-width: 700px) { .focus-instruction { font-size: 17px; margin-top: -6px; } .tangent-instruction { font-size: 16px; } .gesture-hand { font-size: 24px; top: 8px; right: 10px; } }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="levelNav">
-    <h4>Geschaffte Level</h4>
-    <div id="levelNavList" class="smallHint">Noch kein Level geschafft.</div>
-    <div id="modeBox" class="modeBox" onclick="openPracticePassword()">Übungsmodus</div>
-  </div>
-  <div class="left">
-    <div class="progress"><div id="bar" class="progress-bar"></div></div>
-    <h3 id="levelTitle"></h3>
-    <div id="history" class="math"></div>
-    <div id="buttons"></div>
-  </div>
-  <div id="rightPanel" class="right">
-    <b>Beschreibung der Methode</b>
-    <div id="desc"></div>
-  </div>
-</div>
+<header><h1>Grafisches Ableiten</h1></header>
+<main id="app"></main>
 <script>
-let currentMode="learning";
-let levelIndex=0;
-let stepIndex=0;
-let failed=false;
-let reviewMode=false;
-let worksheetGateShown=false;
-let history=[];
-let descriptions=[];
-let completedLevels=new Set();
-let level9Completed=false;
-let level10Completed=false;
-let completedPracticeSubtasks=new Set();
-let partialPracticeSubtasks=new Set();
-let practiceAnswers={};
-let extraPracticeUnlocked=false;
+'use strict';
+// Polynomkoeffizienten in aufsteigender Potenzreihenfolge.
+const stations=[
+ {rule:'Was fällt dir an den besonderen Stellen der beiden Graphen auf?',hint:'Suche die Stellen, an denen der Graph von f eine waagrechte Tangente besitzt. Welche Steigung haben diese Tangenten? Vergleiche an genau diesen x-Stellen die Werte von f′.',examples:[
+  {f:[0,-3,0,.25],fy:[-5,5],dy:[-5,5],options:[[0,-.75,0,.12],[-3,0,.75],[-1,1],[1,0,-1,0,.08]]},
+  {f:[0,0,-.5,0,.0625],fy:[-3,3],dy:[-5,5],options:[[0,1],[-2,0,.5],[1,0,-.8,0,.06],[0,-1,0,.25]]}]},
+ {rule:'Wo liegt der Graph von f′, wenn der Graph von f eine positive Steigung hat? Formuliere den Zusammenhang für eine beliebige x-Stelle.',hint:'Betrachte nur Stellen, an denen der Graph von f von links nach rechts steigt und die Tangente eine positive Steigung besitzt. Vergleiche dort die Lage von f′ zur x-Achse. Die Nullstellen helfen dir bei dieser Aufgabe nicht weiter.',examples:[
+  {f:[-2,0,.5],fy:[-4,10],dy:[-6,6],options:[[0,-1],[0,0,-.25],[0,1],[0,0,0,0,-1/32]],focus:'positive'},
+  {f:[1,0,0,1/24],fy:[-8,10],dy:[-6,6],options:[[0,-.5],[0,0,-1/8],[0,0,1/8],[0,.5]],focus:'positive'}]},
+ {rule:'Wo liegt der Graph von f′, wenn der Graph von f eine negative Steigung hat? Formuliere den Zusammenhang für eine beliebige x-Stelle.',hint:'Betrachte nur Stellen, an denen der Graph von f von links nach rechts fällt und die Tangente eine negative Steigung besitzt. Vergleiche dort die Lage von f′ zur x-Achse. Achte nicht auf das Vorzeichen der Funktionswerte von f.',examples:[
+  {f:[2,0,-.5],fy:[-10,4],dy:[-6,6],options:[[0,0,.25],[0,-1],[0,1],[0,0,0,0,1/32]],focus:'negative'},
+  {f:[-1,0,0,-1/24],fy:[-10,8],dy:[-6,6],options:[[0,0,1/8],[0,-.5],[0,.5],[0,0,-1/8]],focus:'negative'}]},
+ {rule:'Wie kannst du mithilfe der Tangente an den Graphen von f an einer beliebigen Stelle den zugehörigen Punkt des Graphen der Ableitungsfunktion f′ bestimmen?',hint:'Zeichne eine Tangente an den Graphen von f, zum Beispiel an der Wendestelle. Bestimme ihre Steigung anhand der quadratischen Kästchen und vergleiche sie mit den y-Werten der vier Graphen an der rot markierten x-Stelle.',examples:[
+  {f:[0,-2,0,1/12],fy:[-8,8],dy:[-10,10],options:[[-1,0,1/8],[-3,0,3/8],[-2,0,1/4],[-4,0,1/2]]},
+  {f:[1,2,0,-1/12],fy:[-8,8],dy:[-10,10],options:[[4,0,-1/2],[2,0,-1/4],[1,0,-1/8],[3,0,-3/8]]}]}
 
-const defaultDescriptions=[
-  "Konstanten Term auf die andere Seite bringen",
-  "Durch den Faktor teilen",
-  "Plus-Minus-Wurzel ziehen",
-  "Beide Gleichungen lösen"
 ];
+const derivative=c=>c.slice(1).map((v,i)=>v*(i+1));
+const value=(c,x)=>c.reduceRight((s,v)=>s*x+v,0);
+const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-10);
+for(const s of stations)for(const e of s.examples){const matches=e.options.map((c,i)=>eq(c,derivative(e.f))?i:-1).filter(i=>i>=0);if(matches.length!==1)throw Error('Nicht eindeutige Lösung');e.correct=matches[0];}
+const num=x=>String(x).replace('-','−');let serial=0;
+// x- und y-Einheit besitzen exakt dieselbe SVG-Länge. Alle fünf Graphen
+// einer Aufgabe verwenden dieselbe mathematische Ansicht.
+function bounds(e){const ymax=Math.max(8,Math.abs(e.fy[0])+2,Math.abs(e.fy[1])+2,Math.abs(e.dy[0])+2,Math.abs(e.dy[1])+2);return {xmin:-6,xmax:6,lo:-Math.ceil(ymax/2)*2,hi:Math.ceil(ymax/2)*2};}
+function geometry(b){const {xmin,xmax,lo,hi}=b,U=24,L=27,T=16,R=L+(xmax-xmin)*U,B=T+(hi-lo)*U,W=R+25,H=B+17;return {...b,U,L,T,R,B,W,H,X:x=>L+(x-xmin)*U,Y:y=>B-(y-lo)*U};}
+function tangentMarkup(c,x,g){if(x===null||x===undefined)return '';const {X,Y,xmin,xmax}=g,y=value(c,x),m=value(derivative(c),x);return `<line x1="${X(xmin)}" y1="${Y(y+m*(xmin-x))}" x2="${X(xmax)}" y2="${Y(y+m*(xmax-x))}" stroke="#c32b35" stroke-width="2" stroke-linecap="round"/><circle cx="${X(x)}" cy="${Y(y)}" r="3.8" fill="#c32b35" stroke="white" stroke-width=".8"/>`;}
+function markerMarkup(c,x,g){
+ if(x===null||x===undefined)return '';
+ const {X,Y,T,B,lo,hi}=g, y=value(c,x),px=X(x);
+ return `<line x1="${px}" x2="${px}" y1="${T}" y2="${B}" stroke="#c32b35" stroke-width="1.6" stroke-dasharray="5 4" opacity=".9"/><circle cx="${px}" cy="${Y(0)}" r="3.4" fill="#c32b35" stroke="white" stroke-width=".65"/>${y>=lo&&y<=hi?`<circle cx="${px}" cy="${Y(y)}" r="3.8" fill="#c32b35" stroke="white" stroke-width=".8"/>`:''}`;
+}
 
-function level(title,collectDescriptions,steps){return{title,collectDescriptions,steps};}
-function step(eq,correctOp,result,wrongs){return{eq,correctOp,result,wrongs};}
-function wrong(op,result,msg){return{op,result,msg};}
-function sqrtHTML(expression,negative=false){return `<span class='sqrtExpression'><span class='sqrtSymbol'>${negative?"-√":"√"}</span><span class='sqrtRadicand'>${expression}</span></span>`;}
-function rootEquation(equation){const parts=equation.split("=");const left=parts[0].trim();const right=parts[1]?parts[1].trim():"0";return `${sqrtHTML(left)} = ${right} oder ${sqrtHTML(left,true)} = ${right}`;}
-function shuffle(array){const copy=[...array];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
+// Nullstellen auch dann erkennen, wenn der Graph die Achse nur berührt.
+function rootsIn(c,l,r){
+ c=c.slice();while(c.length&&Math.abs(c[c.length-1])<1e-12)c.pop();
+ if(c.length<2)return [];
+ if(c.length===2){const x=-c[0]/c[1];return x>=l-1e-8&&x<=r+1e-8?[Math.max(l,Math.min(r,x))]:[];}
+ const cuts=[l,...rootsIn(derivative(c),l,r),r].sort((a,b)=>a-b),out=[];
+ const add=x=>{if(!out.some(y=>Math.abs(x-y)<1e-6))out.push(x);};
+ for(const x of cuts)if(Math.abs(value(c,x))<1e-8)add(x);
+ for(let i=1;i<cuts.length;i++){let a=cuts[i-1],b=cuts[i],fa=value(c,a),fb=value(c,b);if(fa*fb>=0)continue;for(let j=0;j<60;j++){const m=(a+b)/2,fm=value(c,m);if(fa*fm<=0){b=m;fb=fm;}else{a=m;fa=fm;}}add((a+b)/2);}
+ return out.sort((a,b)=>a-b);
+}
+const nearZero=v=>Math.abs(v)<1e-7;
+const signWord=v=>nearZero(v)?'null':v>0?'positiv':'negativ';
+const displayNum=x=>{const n=Math.round(x*100)/100;return (Math.abs(n)<1e-8?'0':String(n)).replace('.',',').replace('-','−');};
+const place=x=>Math.abs(x-Math.round(x*100)/100)>1e-7?'x ≈ '+displayNum(x):'x = '+displayNum(x);
+function reviewData(source,chosen,b,focus='value',tangent=null,reverse=false){
+ const actual=reverse?source:derivative(source),claimed=reverse?derivative(chosen):chosen;
+ const zeros=rootsIn(chosen,b.xmin,b.xmax),actualZeros=rootsIn(actual,b.xmin,b.xmax),claimZeros=rootsIn(claimed,b.xmin,b.xmax);
+ const visible=x=>[value(source,x),value(chosen,x)].every(y=>y>=b.lo-1e-8&&y<=b.hi+1e-8);
+ const differs=x=>Math.abs(value(actual,x)-value(claimed,x))>1e-6;
+ const integers=Array.from({length:Math.floor(b.xmax)-Math.ceil(b.xmin)+1},(_,i)=>Math.ceil(b.xmin)+i).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);
+ const samples=[...integers,...Array.from({length:97},(_,i)=>b.xmin+(b.xmax-b.xmin)*i/96)];
+ const eligible=x=>x!==null&&Number.isFinite(x)&&visible(x)&&differs(x);
+ let x=null;
+ if(focus==='zero')x=claimZeros.find(x=>eligible(x)&&!nearZero(value(actual,x)))??actualZeros.find(x=>eligible(x)&&!nearZero(value(claimed,x)))??null;
+ if(focus==='positive'||focus==='negative'){const k=focus==='positive'?1:-1;x=samples.find(x=>eligible(x)&&k*value(actual,x)>1e-7&&k*value(claimed,x)<=1e-7)??null;}
+ if(x===null&&eligible(tangent))x=tangent;
+ if(x===null)x=samples.find(x=>eligible(x)&&Math.abs(value(actual,x)-value(claimed,x))>=.5)??samples.find(eligible)??null;
+ if(x===null)return {x:null,zeros:[],message:'Vergleiche die Tangentensteigungen am Graphen von f erneut mit den zugehörigen Funktionswerten von f′.'};
+ const a=value(actual,x),q=value(claimed,x),at=place(x),sw=signWord(a),qw=signWord(q);let message;
+ if(reverse){message=`Der gegebene Graph der Ableitungsfunktion f′ hat bei ${at} einen ${nearZero(a)?'Wert von null':a>0?'positiven Wert':'negativen Wert'}. Die Steigung deines gewählten Funktionsgraphen ist dort ${qw}. ${sw===qw?'Stimmt auch der genaue Wert mit der Steigung überein?':'Passt das zusammen?'}`;if(sw===qw)message=`Bei ${at} hat der gegebene Graph der Ableitungsfunktion f′ den Wert ${displayNum(a)}. Vergleiche diesen mit der Steigung deines gewählten Funktionsgraphen an derselben Stelle. Stimmen beide überein?`;}
+ else if(nearZero(q)&&!nearZero(a))message=`Nach deiner Auswahl hätte der Graph von f an der Stelle ${at} die Steigung null. Ist die Tangente an den Graphen von f dort wirklich waagrecht?`;
+ else if(nearZero(a)&&!nearZero(q))message=`Bei ${at} hat der Graph von f eine waagrechte Tangente. Der von dir ausgewählte Graph für die Ableitungsfunktion f′ hat dort aber nicht den Wert null. Passt das zusammen?`;
+ else if(sw!==qw)message=`Nach deiner Auswahl hätte der Graph von f bei ${at} eine ${qw}e Steigung. Betrachte den Graphen von f an der markierten Stelle: Hat die Tangente dort wirklich eine ${qw}e Steigung?`;
+ else message=`Nach deiner Auswahl hätte der Graph von f bei ${at} ungefähr die Steigung ${displayNum(q)}. Vergleiche diesen Wert mit der tatsächlichen Tangentensteigung am Graphen von f an derselben Stelle. Stimmt das überein?`;
+ return {x,zeros:!reverse&&nearZero(q)&&!nearZero(a)?[x]:[],message,sourceTangent:!reverse&&x!==null,choiceTangent:!!reverse&&x!==null};
+}
+function reviewMarkup(c,info,g){if(!info)return '';const {X,Y,T,B}=g;let out='';for(const z of info.zeros||[])out+=`<circle class="review-zero" cx="${X(z)}" cy="${Y(0)}" r="5" fill="#b52d36" stroke="white" stroke-width="1.2"/>`;if(info.x!==null&&info.x!==undefined){const x=info.x,y=value(c,x);out+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${B}" stroke="#ad650b" stroke-width="1.6" stroke-dasharray="5 4"/><circle class="review-point" cx="${X(x)}" cy="${Y(y)}" r="6" fill="none" stroke="#ad650b" stroke-width="2.4"/>`;}return out;}
+function reviewPanel(info){return `<section class="review-feedback" role="status" aria-live="polite"><p class="feedback">Noch nicht richtig.</p><p class="review-question">${info.message}</p><p class="legend-note">${info.zeros.length?'Roter Punkt: Schnitt- oder Berührpunkt des gewählten Graphen mit der x-Achse. ':''}${info.x!==null?'Orange Markierung: Vergleiche beide Graphen an dieser x-Stelle.':''}</p><div class="actions"><button class="btn primary" data-action="retry">Neue Auswahl treffen</button></div></section>`;}
+function insideLabel(text,color,g){
+ return text?`<text x="${g.L+14}" y="${g.T+18}" fill="${color}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">${text}</text>`:'';
+}
 
-const fb={
-  tooEarlyRoot:"Noch nicht zielführend: Vor dem Wurzelziehen muss der quadratische Ausdruck allein auf einer Seite stehen.",
-  removeFactor:"Noch nicht zielführend: Vor dem Wurzelziehen sollte der Faktor vor der Klammer entfernt werden.",
-  sign:"Das ist zwar eine erlaubte Umformung, aber hier nicht hilfreich: Die Klammer wird dadurch nicht weiter isoliert.",
-  back:"Das führt zurück zum vorherigen Schritt und bringt dich der Lösung nicht näher.",
-  power:"Noch nicht zielführend: Zuerst muss die Potenz durch das Wurzelziehen verschwinden.",
-  linear:"Die Wurzel wurde bereits gezogen; jetzt geht es darum, die lineare Gleichung nach x aufzulösen."
+function graph(c,b,source=false,draw=false,tangent=null,mark=false,review=null,label=''){
+ const g=geometry(b),{xmin,xmax,lo,hi,W,H,L,R,T,B,X,Y}=g,id='plot'+(++serial),lineColor=source?'#245a83':'#333';
+ let grid='',labels='';
+ for(let x=xmin;x<=xmax;x++){grid+=`<path d="M${X(x)} ${T}V${B}"/>`;if(x!==0)labels+=`<text x="${X(x)}" y="${Y(0)+12}" text-anchor="middle">${num(x)}</text>`;}
+ for(let y=lo;y<=hi;y++){grid+=`<path d="M${L} ${Y(y)}H${R}"/>`;if(y!==0&&y%2===0)labels+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" text-anchor="end">${num(y)}</text>`;}
+ let d='';for(let i=0;c.length&&i<=900;i++){const x=xmin+(xmax-xmin)*i/900;d+=(i?'L':'M')+X(x).toFixed(3)+' '+Y(value(c,x)).toFixed(3)+' ';}
+ const reviewTangent=review&&review.x!==null&&((source&&review.sourceTangent)||(!source&&review.choiceTangent))?`<g class="exact-tangent">${tangentMarkup(c,review.x,g)}</g>`:'';
+ const activeTangent=(draw||(source&&tangent!==null))?`<g class="exact-tangent">${tangentMarkup(c,tangent,g)}</g>`:'';
+ return `<svg class="graph${draw?' draw-enabled':''}" viewBox="0 0 ${W} ${H}" ${draw?'tabindex="0" role="group" aria-label="Funktionsgraph. Zeichne eine Tangente mit Maus oder Finger. Alternativ Pfeiltasten verwenden."':`role="img" aria-label="${source?'Gegebener Graph':'Auswahlgraph'}"`}><defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs><g stroke="#d8d8d8" stroke-width=".75" fill="none">${grid}</g><g stroke="#555" stroke-width="1.15" fill="none"><path d="M${L-4} ${Y(0)}H${R+8}m-5 -3 5 3 -5 3 M${X(0)} ${B+5}V${T-6}m-3 5 3 -5 3 5"/></g><g font-family="Arial,sans-serif" font-size="10" fill="#444" stroke="#fff" stroke-width="2.5" paint-order="stroke">${labels}<text x="${X(0)-5}" y="${Y(0)-5}" text-anchor="end">0</text><text x="${R+9}" y="${Y(0)+12}" font-style="normal">x</text><text x="${X(0)+7}" y="${T-2}" font-style="normal">y</text></g><g clip-path="url(#${id})"><path d="${d}" stroke="${lineColor}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${insideLabel(label,lineColor,g)}${reviewTangent||activeTangent}${draw?`<polyline class="ink" points="" stroke="#c32b35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`:''}${mark?`<g class="x-marker">${markerMarkup(c,tangent,g)}</g>`:''}${reviewMarkup(c,review,g)}</g></svg>`;
+}
+// Suche den Kontaktpunkt, dessen exakte Tangente am besten zum Freihandstrich passt.
+// Die orthogonale Entfernung zur Tangente und die Nähe des Berührpunkts zur
+// gezeichneten Strecke werden berücksichtigt. Die Steigung stammt nur aus f′.
+function chooseContact(c,b,pts){
+ const dc=derivative(c),p0=pts[0],p1=pts[pts.length-1],len=Math.hypot(p1.x-p0.x,p1.y-p0.y);
+ const mid={x:(p0.x+p1.x)/2,y:(p0.y+p1.y)/2};
+ const ax=len>1e-8?(p1.x-p0.x)/len:1,ay=len>1e-8?(p1.y-p0.y)/len:0;
+ function score(x){const y=value(c,x);if(y<b.lo||y>b.hi)return Infinity;const m=value(dc,x),den=Math.hypot(1,m);const dx=x-mid.x,dy=y-mid.y;
+  if(len<.15)return dx*dx+dy*dy;
+  let err=0;for(const p of pts){const r=((p.y-y)-m*(p.x-x))/den;err+=r*r;}err/=pts.length;
+  const along=dx*ax+dy*ay,off=-dx*ay+dy*ax,over=Math.max(0,Math.abs(along)-len/2);
+  return err+0.20*off*off+0.35*over*over+0.035*along*along;
+ }
+ const n=1200,step=(b.xmax-b.xmin)/n;let best=null,v=Infinity;
+ for(let i=0;i<=n;i++){const x=b.xmin+i*step,z=score(x);if(z<v){v=z;best=x;}}
+ if(best===null)return null;
+ let l=Math.max(b.xmin,best-step),r=Math.min(b.xmax,best+step);
+ for(let i=0;i<32;i++){const a=l+(r-l)/3,z=r-(r-l)/3;if(score(a)<score(z))r=z;else l=a;}
+ const refined=(l+r)/2;if(score(refined)<v)best=refined;
+ // Ein Strich weit weg vom Graphen erzeugt nicht versehentlich eine Tangente.
+ const y=value(c,best),along=(best-mid.x)*ax+(y-mid.y)*ay,off=-(best-mid.x)*ay+(y-mid.y)*ax;
+ if(len>=.15&&Math.hypot(off,Math.max(0,Math.abs(along)-len/2))>1.5)return null;
+ if(len<.15&&Math.hypot(best-mid.x,y-mid.y)>1.5)return null;
+ // Wendestelle in unmittelbarer Nähe exakt treffen, damit die Steigung ablesbar ist.
+ if(c.length===4&&Math.abs(c[3])>1e-12){const w=-c[2]/(3*c[3]);if(Math.abs(best-w)<.23&&w>=b.xmin&&w<=b.xmax&&value(c,w)>=b.lo&&value(c,w)<=b.hi)best=w;}
+ return best;
+}
+function installDrawing(e,t){
+ const svg=app.querySelector('.draw-enabled');if(!svg)return;
+ const b=e.b||bounds(e),g=geometry(b),ink=svg.querySelector('.ink'),exact=svg.querySelector('.exact-tangent'),status=app.querySelector('.drawing-status'),clear=app.querySelector('[data-action="clear-tangent"]');
+ let active=null,pts=[];
+ const pos=ev=>{const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
+ const add=p=>{const last=pts[pts.length-1];if(!last||Math.hypot(p.x-last.x,p.y-last.y)>=.7)pts.push(p);ink.setAttribute('points',pts.map(q=>q.x.toFixed(2)+','+q.y.toFixed(2)).join(' '));};
+ const show=x=>{t.tangent=x;exact.innerHTML=tangentMarkup(e.f,x,g);clear.disabled=x===null;app.querySelectorAll('.x-marker').forEach((el,i)=>{el.innerHTML=markerMarkup(e.options[i],x,g);});};
+ const stop=()=>{active=null;pts=[];ink.setAttribute('points','');};
+ svg.addEventListener('pointerdown',ev=>{if(active!==null||ev.button!==0)return;const p=pos(ev);if(p.x<g.L||p.x>g.R||p.y<g.T||p.y>g.B)return;ev.preventDefault();active=ev.pointerId;pts=[];status.textContent='';svg.setPointerCapture(ev.pointerId);add(p);});
+ svg.addEventListener('pointermove',ev=>{if(ev.pointerId!==active)return;ev.preventDefault();add(pos(ev));});
+ svg.addEventListener('pointerup',ev=>{if(ev.pointerId!==active)return;ev.preventDefault();add(pos(ev));const samples=pts.filter((_,i)=>i%Math.max(1,Math.floor(pts.length/80))===0||i===pts.length-1).map(p=>({x:b.xmin+(p.x-g.L)/g.U,y:b.lo+(g.B-p.y)/g.U}));const x=chooseContact(e.f,b,samples);stop();if(x===null){status.textContent='Zeichne den Strich etwas näher am Graphen.';return;}show(x);status.textContent='';});
+ svg.addEventListener('pointercancel',stop);svg.addEventListener('lostpointercapture',stop);
+ svg.addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight','Enter',' '].includes(ev.key))return;ev.preventDefault();let x=t.tangent??0;if(ev.key==='ArrowLeft')x-=.25;if(ev.key==='ArrowRight')x+=.25;x=Math.max(b.xmin,Math.min(b.xmax,x));if(value(e.f,x)>=b.lo&&value(e.f,x)<=b.hi)show(x);});
+ clear.addEventListener('click',()=>{show(null);status.textContent='';});
+}
+const fresh=()=>stations.map(()=>({attempts:[0,1].map(()=>({selected:null,solved:false,wrong:null,tangent:null})),extra:false,hint:false,done:false,view:0}));
+let state=fresh(),page=-1;const app=document.getElementById('app');
+function renderHintComparison(s,a){
+ const hint=page===3?'Betrachte die eingezeichneten Tangenten. Bestimme ihre Steigungen anhand der quadratischen Kästchen und vergleiche sie mit den y-Werten von f′ an den jeweils rot markierten x-Stellen.':s.hint;
+ app.innerHTML=`<div class="stagehead"><h2>Seite ${page+1}</h2><span class="counter">${page+1} / 4 · Tipp</span></div><p class="task">Vergleiche die beiden bereits gelösten Beispiele. Was haben sie gemeinsam?</p><section class="hint-comparison" aria-label="Beide gelösten Beispiele">${s.examples.map((e,i)=>{const x=page===3?(a.attempts[i].tangent??0):null;return `<section class="hint-pair"><h3>${i===0?'Erstes Beispiel':'Zusatzbeispiel'}</h3><div class="hint-pair-grid"><div class="hint-graph"><p class="graphlabel">f</p>${graph(e.f,bounds(e),true,false,x,false,null,'Graph von f')}</div><div class="hint-graph"><p class="graphlabel">f′</p>${graph(e.options[e.correct],bounds(e),false,false,x,page===3,null,'Graph von f′')}</div></div></section>`;}).join('')}<section class="hint-large" id="hint" aria-label="Tipp"><h3>Tipp</h3><p>${hint}</p></section><section class="rule" id="rule"><p><strong>Kannst du Regel ${page+1} jetzt formulieren?</strong></p><p>${s.rule} Notiere deine Regel im Heft.</p><div class="actions"><button class="btn primary" data-action="next">Regel notiert – ${page===3?'abschließen':'weiter'}</button><button class="btn" data-action="hint-close">Zurück zum Beispiel</button></div></section></section><div class="bottom"><button class="smalllink" data-action="back">${page===0?'Zur Startseite':'Vorherige Seite'}</button></div>`;
+}
+function render(scroll=false){
+ if(page===-1){app.innerHTML=`<section class="intro"><h2>Entdecke die Regeln des grafischen Ableitens.</h2><p>Wähle zu jedem Graphen von <span class="math">f</span> den passenden Graphen von <span class="math">f′</span>. Überprüfe deine Auswahl und formuliere anschließend eine Regel in deinem Heft.</p><p>Wenn du noch keine Regel findest, kannst du ein weiteres Beispiel bearbeiten und danach einen Tipp erhalten.</p><div class="actions"><button class="btn primary" data-action="start">Beginnen</button></div></section>`;}
+ else if(page===stations.length){app.innerHTML=`<section class="finish"><h2>Fertig!</h2><p>Du hast alle vier Seiten bearbeitet. Vergleiche deine vier Regeln mit einer Partnerin oder einem Partner.</p><div class="actions"><button class="btn primary" data-action="bonus-start">Aufgaben für Schnelle</button><button class="btn" data-action="back">Zurück</button><button class="btn" data-action="reset">Neu starten</button></div></section>`;}
+ else if(page>stations.length){renderBonus();}
+ else{const s=stations[page],a=state[page],j=a.view,e=s.examples[j],t=a.attempts[j],ready=a.attempts[0].solved&&(!a.extra||a.attempts[1].solved),review=t.wrong===null?null:reviewData(e.f,e.options[t.wrong],bounds(e),['zero','positive','negative','value'][page],t.tangent);
+ if(a.hint&&ready){renderHintComparison(s,a);if(scroll)window.scrollTo(0,0);return;}
+ app.innerHTML=`<div class="stagehead"><h2>Seite ${page+1}</h2><span class="counter">${page+1} / 4${j===1?' · Zusatzbeispiel':''}</span></div><p class="task">Welcher der vier Graphen ist der Graph der Ableitungsfunktion f′?</p>${page<3?`<p class="focus-instruction">Achte dabei vor allem auf die Stellen, an denen der Graph von f <strong>${['die Steigung null','eine positive Steigung','eine negative Steigung'][page]}</strong> hat.</p>`:''}<div class="review-layout ${review?'is-review':t.solved?'is-success':''}"><div class="source ${page===3?'tangent-source':''}"><p class="graphlabel">f</p>${page===3?'<div class="tangent-instruction"><strong>Tangente einzeichnen</strong><p>Zeichne direkt im Koordinatensystem mit dem Finger, Apple Pencil oder der Maus einen Strich entlang der gewünschten Tangente. Beim Loslassen wird daraus eine exakte Tangente. Die zugehörige Stelle und die Punkte der vier Auswahlgraphen werden rot markiert.</p></div>':''}${page===3?`<div class="graphbox"><div class="gesture-hand" aria-hidden="true">✍️</div>${graph(e.f,bounds(e),true,page===3,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,'Graph von f')}</div>`:graph(e.f,bounds(e),true,page===3,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,'Graph von f')}${page===3?`<div class="drawing-tools"><button class="btn" data-action="clear-tangent" ${t.tangent===null?'disabled':''}>Tangente löschen</button></div><p class="drawing-status" role="status" aria-live="polite"></p>`:''}</div><fieldset><legend class="sr-only">Graph der Ableitungsfunktion f′ auswählen</legend><div class="choices">${e.options.map((c,i)=>`<label class="choice ${t.solved&&i===e.correct?'correct':''} ${!t.solved&&t.wrong===i?'incorrect':''}"><input type="radio" name="choice" value="${i}" ${t.selected===i?'checked':''} ${t.solved||review?'disabled':''} aria-label="Graph ${'ABCD'[i]}"><span class="letter">${'ABCD'[i]}</span>${graph(c,bounds(e),false,false,t.tangent,page===3,review&&t.wrong===i?{...review,sourceTangent:false}:null,t.solved&&i===e.correct?'Graph von f′':'')}</label>`).join('')}</div></fieldset></div>${review?reviewPanel(review):`<div class="actions">${!t.solved?`<button class="btn primary" data-action="check" ${t.selected===null?'disabled':''}>Auswahl überprüfen</button>`:''}<p class="feedback ${t.solved?'ok':t.wrong!==null?'no':''}" role="status" aria-live="polite">${t.solved?'Richtig.':t.wrong!==null?'Noch nicht richtig. Vergleiche die Graphen erneut.':''}</p></div>`}
+ ${ready?`<section class="rule" id="rule"><p><strong>Kannst du Regel ${page+1} schon formulieren?</strong></p><p>${s.rule} Notiere deine Regel im Heft.</p><div class="actions"><button class="btn primary" data-action="next">Regel notiert – ${page===3?'abschließen':'weiter'}</button>${!a.extra?'<button class="btn" data-action="extra">Ich brauche ein weiteres Beispiel</button>':!a.hint?'<button class="btn" data-action="hint">Ich brauche noch einen Tipp</button>':''}</div></section>`:''}
+ <div class="bottom">${a.extra?`<button class="smalllink" data-action="switch">${j===1?'Erstes Beispiel ansehen':'Zum Zusatzbeispiel'}</button>`:''}<button class="smalllink" data-action="back">${page===0?'Zur Startseite':'Vorherige Seite'}</button></div>`;
+ if(page===3)installDrawing(e,t);
+ }
+ if(scroll)window.scrollTo(0,0);
+}
+app.addEventListener('change',ev=>{if(ev.target.name==='bonus-choice'&&page>=bonusStart&&page<bonusEnd){const t=bonus.choices[page-bonusStart];if(t.solved)return;t.selected=Number(ev.target.value);t.wrong=null;app.querySelectorAll('.incorrect').forEach(el=>el.classList.remove('incorrect'));const fb=app.querySelector('.feedback');fb.textContent='';fb.className='feedback';app.querySelector('[data-action="bonus-check"]').disabled=false;return;}if(ev.target.name!=='choice'||page<0||page>=stations.length)return;const a=state[page],t=a.attempts[a.view];if(t.solved)return;t.selected=Number(ev.target.value);t.wrong=null;app.querySelectorAll('.incorrect').forEach(el=>el.classList.remove('incorrect'));const fb=app.querySelector('.feedback');fb.textContent='';fb.className='feedback';app.querySelector('[data-action="check"]').disabled=false;});
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;if(action==='bonus-start'){page=bonusStart;render(true);return;}if(action==='start'){page=0;render(true);return;}if(action==='back'){page=Math.max(-1,page-1);render(true);return;}if(action==='reset'){if(confirm('Lernpfad neu starten?')){state=fresh();bonus=newBonus();page=-1;render(true);}return;}if(page>=bonusStart){bonusAction(action,b);return;}if(page<0||page>=stations.length)return;const a=state[page],t=a.attempts[a.view],e=stations[page].examples[a.view];
+ if(action==='check'&&!t.solved&&t.selected!==null){if(t.selected===e.correct){t.solved=true;t.wrong=null;}else t.wrong=t.selected;render();if(t.solved)window.scrollTo(0,0);else if(!t.solved)app.querySelector('[data-action="retry"]').focus({preventScroll:true});}
+ else if(action==='retry'&&t.wrong!==null){t.wrong=null;t.selected=null;render();app.querySelector('input[name="choice"]').focus({preventScroll:true});}
+ else if(action==='extra'&&a.attempts[0].solved&&!a.extra){a.extra=true;a.view=1;render(true);}
+ else if(action==='switch'&&a.extra){a.view=1-a.view;render(true);}
+ else if(action==='hint'&&a.attempts.every(t=>t.solved)){a.hint=true;render(true);}
+ else if(action==='hint-close'){a.hint=false;render(true);}
+ else if(action==='next'&&a.attempts[0].solved&&(!a.extra||a.attempts[1].solved)){a.done=true;page++;render(true);}
+});
+// Freiwilliger Zusatzbereich: eigener Fortschritt, die vier Seiten bleiben erhalten.
+const bb=(x,y)=>({xmin:-x,xmax:x,lo:-y,hi:y});
+const bonusTasks={
+ 0:{title:'Eine anspruchsvollere Funktion',prompt:'Welcher der vier Graphen ist der Graph der Ableitungsfunktion f′? Nutze die vier entdeckten Regeln.',label:'f',source:[0,2,0,-1/6,0,1/320],b:bb(6,8),options:[[2,0,-.5],[-2,0,.5,0,-1/64],[2,0,-.5,0,1/64],[0,2,0,-1/6,0,1/320]],correct:2},
+ 1:{title:'Umkehrung: Von f′ zu f',prompt:'Diesmal gehst du umgekehrt vor: <strong>Gegeben ist der Graph der Ableitungsfunktion f′. Gesucht ist der Graph der Funktion f.</strong> Welcher der vier Graphen passt?',label:'Gegeben: f′',source:[-2,0,.5],b:bb(5,9),options:[[1,-2,0,1/6],[-1,2,0,-1/6],[0,-2,0,1/12],[0,0,-1,0,1/8]],correct:0},
+ 3:{title:'Die Ableitung der Quadratfunktion',prompt:'Ordne dem Graphen von f(x) = x² den passenden Graphen der Ableitungsfunktion f′ zu.',label:'f(x) = x²',source:[0,0,1],b:bb(4,10),options:[[0,1],[0,0,2],[0,-2],[0,2]],correct:3,formula:true},
+ 4:{title:'Die Ableitung der Kubikfunktion',prompt:'Ordne dem Graphen von f(x) = x³ den passenden Graphen der Ableitungsfunktion f′ zu.',label:'f(x) = x³',source:[0,0,0,1],b:bb(4,12),options:[[0,0,3],[0,3],[0,0,-3],[0,0,1]],correct:0,formula:true}
 };
+const newBonus=()=>({choices:Array.from({length:6},()=>({selected:null,solved:false,wrong:null,formula:'',formulaOK:false,formulaTried:false,tangent:null})),revealed:false});
+let bonus=newBonus();
+const bonusStart=stations.length+1, bonusEnd=bonusStart+6;
+const drawingBounds=bb(4,7), givenDerivative=[0,1], examplesF=[[-4,0,.5],[-1,0,.5],[2,0,.5]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function bonusHead(i,title){return `<div class="stagehead"><h2>Zusatzaufgabe ${i+1}: ${title}</h2><span class="counter">${i+1} / 6</span></div>`;}
+function bonusNav(next,label='Weiter'){return `<div class="actions bonus-nav">${next?`<button class="btn primary" data-action="bonus-next">${label}</button>`:''}<button class="btn" data-action="back">Zurück</button><button class="smalllink" data-action="bonus-home">Zur Abschlussseite</button></div>`;}
+function correctFormula(raw,i){let s=raw.toLowerCase().replace(/\s/g,'').replace(/[′’]/g,"'").replace(/[·⋅×]/g,'*').replace(/²/g,'^2').replace(/^(?:f'\(x\)|y|g\(x\))=/,'');return i===3?['2x','2*x','x*2','x+x'].includes(s):['3x^2','3*x^2','x^2*3','3*x*x','3xx'].includes(s);}
 
-const levels=[
-level("Level 1 - Löse die Gleichung.",false,[
- step("2·(x-3)² - 8 = 0","+8","2·(x-3)² = 8",[wrong("±√",rootEquation("2·(x-3)² - 8 = 0"),fb.tooEarlyRoot),wrong("·(-1)","-2·(x-3)² + 8 = 0",fb.sign),wrong("+3","2·(x-3)² - 5 = 3","Nicht zielführend: Die 3 steckt in der Klammer und sollte hier nicht einfach addiert werden.")]),
- step("2·(x-3)² = 8",":2","(x-3)² = 4",[wrong("±√",rootEquation("2·(x-3)² = 8"),fb.removeFactor),wrong("+8","2·(x-3)² + 8 = 16","Nicht zielführend: Die 8 steht bereits rechts; ein weiteres Addieren hilft nicht."),wrong("·(-1)","-2·(x-3)² = -8",fb.sign)]),
- step("(x-3)² = 4","±√","x-3 = 2 oder x-3 = -2",[wrong("+3","(x-3)² + 3 = 7",fb.power),wrong(":2","(x-3)² : 2 = 2","Nicht zielführend: Die Klammer ist bereits isoliert, jetzt muss die Potenz verschwinden."),wrong("·(-1)","-(x-3)² = -4",fb.sign)]),
- step("x-3 = 2 oder x-3 = -2","+3","x₁ = 5 und x₂ = 1",[wrong("-3","x-6 = -1 oder x-6 = -5","Nicht zielführend: Die 3 muss auf die andere Seite gebracht werden, also wird hier +3 benötigt."),wrong(":2","(x-3):2 = 1 oder (x-3):2 = -1","Nicht zielführend: Jetzt liegt eine lineare Gleichung vor, die 3 muss entfernt werden."),wrong("±√",rootEquation("x-3 = 2"),fb.linear)])
-]),
-level("Level 2 - Löse die Gleichung.",true,[
- step("3·(x+2)² - 27 = 0","+27","3·(x+2)² = 27",[wrong("±√",rootEquation("3·(x+2)² - 27 = 0"),fb.tooEarlyRoot),wrong("-2","3·(x+2)² - 29 = -2","Nicht zielführend: Die 2 gehört zur Klammer und ist erst später wichtig."),wrong("·3","9·(x+2)² - 81 = 0","Nicht zielführend: Dadurch werden die Zahlen größer, ohne die Klammer zu isolieren.")]),
- step("3·(x+2)² = 27",":3","(x+2)² = 9",[wrong("±√",rootEquation("3·(x+2)² = 27"),fb.removeFactor),wrong("-27","3·(x+2)² - 27 = 0",fb.back),wrong("+2","3·(x+2)² + 2 = 29","Nicht zielführend: Die 2 in der Klammer ist hier noch nicht dran.")]),
- step("(x+2)² = 9","±√","x+2 = 3 oder x+2 = -3",[wrong("-2","(x+2)² - 2 = 7",fb.power),wrong(":3","(x+2)² : 3 = 3","Nicht zielführend: Die rechte Seite ist nicht der Faktor vor der Klammer."),wrong("+9","(x+2)² + 9 = 18","Nicht zielführend: Die 9 ist bereits isoliert.")]),
- step("x+2 = 3 oder x+2 = -3","-2","x₁ = 1 und x₂ = -5",[wrong("+2","x+4 = 5 oder x+4 = -1","Nicht zielführend: Die 2 muss weg, nicht vergrößert werden."),wrong(":3","(x+2):3 = 1 oder (x+2):3 = -1","Nicht zielführend: Jetzt wird die 2 auf die andere Seite gebracht."),wrong("±√",rootEquation("x+2 = 3"),fb.linear)])
-]),
-level("Level 3 - Löse die Gleichung.",false,[
- step("4·(x-1)² - 36 = 0","+36","4·(x-1)² = 36",[wrong("±√",rootEquation("4·(x-1)² - 36 = 0"),fb.tooEarlyRoot),wrong("+1","4·(x-1)² - 35 = 1","Nicht zielführend: Die 1 steht in der Klammer und wird erst am Ende benötigt."),wrong("·4","16·(x-1)² - 144 = 0","Nicht zielführend: Dadurch wird die Gleichung unnötig schwerer.")]),
- step("4·(x-1)² = 36",":4","(x-1)² = 9",[wrong("±√",rootEquation("4·(x-1)² = 36"),fb.removeFactor),wrong("-36","4·(x-1)² - 36 = 0",fb.back),wrong("-1","4·(x-1)² - 1 = 35","Nicht zielführend: Die 1 in der Klammer hilft hier noch nicht.")]),
- step("(x-1)² = 9","±√","x-1 = 3 oder x-1 = -3",[wrong("+1","(x-1)² + 1 = 10",fb.power),wrong(":9","(x-1)² : 9 = 1","Nicht zielführend: Dadurch verschwindet die Potenz nicht."),wrong("·(-1)","-(x-1)² = -9",fb.sign)]),
- step("x-1 = 3 oder x-1 = -3","+1","x₁ = 4 und x₂ = -2",[wrong("-1","x-2 = 2 oder x-2 = -4","Nicht zielführend: Die 1 muss auf die andere Seite gebracht werden, also wird +1 benötigt."),wrong(":3","(x-1):3 = 1 oder (x-1):3 = -1","Nicht zielführend: Jetzt soll x isoliert werden."),wrong("±√",rootEquation("x-1 = 3"),fb.linear)])
-]),
-level("Level 4 - Löse die Gleichung.",false,[
- step("2.5·(x+4)² - 40 = 0","+40","2.5·(x+4)² = 40",[wrong("±√",rootEquation("2.5·(x+4)² - 40 = 0"),fb.tooEarlyRoot),wrong("+4","2.5·(x+4)² - 36 = 4","Nicht zielführend: Die 4 in der Klammer wird erst später verwendet."),wrong("·2.5","6.25·(x+4)² - 100 = 0","Nicht zielführend: Dadurch wird der Faktor größer statt kleiner.")]),
- step("2.5·(x+4)² = 40",":2.5","(x+4)² = 16",[wrong("±√",rootEquation("2.5·(x+4)² = 40"),fb.removeFactor),wrong("-40","2.5·(x+4)² - 40 = 0",fb.back),wrong("+4","2.5·(x+4)² + 4 = 44","Nicht zielführend: Die 4 in der Klammer hilft hier noch nicht.")]),
- step("(x+4)² = 16","±√","x+4 = 4 oder x+4 = -4",[wrong("-4","(x+4)² - 4 = 12",fb.power),wrong(":4","(x+4)² : 4 = 4","Nicht zielführend: Dadurch verschwindet die Potenz nicht."),wrong("+16","(x+4)² + 16 = 32","Nicht zielführend: Die 16 ist bereits isoliert.")]),
- step("x+4 = 4 oder x+4 = -4","-4","x₁ = 0 und x₂ = -8",[wrong("+4","x+8 = 8 oder x+8 = 0","Nicht zielführend: Die 4 muss weg, nicht vergrößert werden."),wrong(":4","(x+4):4 = 1 oder (x+4):4 = -1","Nicht zielführend: Jetzt soll x isoliert werden."),wrong("±√",rootEquation("x+4 = 4"),fb.linear)])
-]),
-level("Level 5 - Löse die Gleichung.",false,[
- step("(1/2)·(x-2)² = 37.5","·2","(x-2)² = 75",[wrong("±√",rootEquation("(1/2)·(x-2)² = 37.5"),fb.removeFactor),wrong("+2","(1/2)·(x-2)² + 2 = 39.5","Nicht zielführend: Die 2 in der Klammer wird erst später gebraucht; zuerst sollte der Faktor vor der Klammer entfernt werden."),wrong(":2","(1/4)·(x-2)² = 18.75","Nicht zielführend: Bei dem Faktor 1/2 hilft Teilen durch 2 nicht; man sollte mit 2 multiplizieren.")]),
- step("(x-2)² = 75","±√","x-2 = √75 oder x-2 = -√75",[wrong("+2","(x-2)² + 2 = 77",fb.power),wrong(":75","(x-2)² : 75 = 1","Nicht zielführend: Dadurch verschwindet die Potenz nicht."),wrong("·(-1)","-(x-2)² = -75",fb.sign)]),
- step("x-2 = √75 oder x-2 = -√75","+2","x₁ = 2 + √75 und x₂ = 2 - √75",[wrong("-2","x-4 = √75 - 2 oder x-4 = -√75 - 2","Nicht zielführend: Die 2 muss auf die andere Seite gebracht werden, also wird +2 benötigt."),wrong(":2","(x-2):2 = √75:2 oder (x-2):2 = -√75:2","Nicht zielführend: Jetzt soll x isoliert werden."),wrong("±√",rootEquation("x-2 = √75"),fb.linear)])
-]),
-level("Level 6 - Löse die Gleichung.",false,[
- step("2.5·(x-1.5)² - 30 = 0","+30","2.5·(x-1.5)² = 30",[wrong("±√",rootEquation("2.5·(x-1.5)² - 30 = 0"),fb.tooEarlyRoot),wrong("+1.5","2.5·(x-1.5)² - 28.5 = 1.5","Nicht zielführend: Die 1.5 in der Klammer ist hier noch nicht dran."),wrong("·2.5","6.25·(x-1.5)² - 75 = 0","Nicht zielführend: Dadurch wird der Faktor größer statt kleiner.")]),
- step("2.5·(x-1.5)² = 30",":2.5","(x-1.5)² = 12",[wrong("±√",rootEquation("2.5·(x-1.5)² = 30"),fb.removeFactor),wrong("-30","2.5·(x-1.5)² - 30 = 0",fb.back),wrong("+1.5","2.5·(x-1.5)² + 1.5 = 31.5","Nicht zielführend: Die 1.5 in der Klammer hilft hier noch nicht.")]),
- step("(x-1.5)² = 12","±√","x-1.5 = √12 oder x-1.5 = -√12",[wrong("+1.5","(x-1.5)² + 1.5 = 13.5",fb.power),wrong(":12","(x-1.5)² : 12 = 1","Nicht zielführend: Dadurch verschwindet die Potenz nicht."),wrong("·(-1)","-(x-1.5)² = -12",fb.sign)]),
- step("x-1.5 = √12 oder x-1.5 = -√12","+1.5","x₁ = 1.5 + √12 und x₂ = 1.5 - √12",[wrong("-1.5","x-3 = √12 - 1.5 oder x-3 = -√12 - 1.5","Nicht zielführend: Die 1.5 muss auf die andere Seite gebracht werden, also wird +1.5 benötigt."),wrong(":2.5","(x-1.5):2.5 = √12:2.5 oder (x-1.5):2.5 = -√12:2.5","Nicht zielführend: Jetzt soll x isoliert werden."),wrong("±√",rootEquation("x-1.5 = √12"),fb.linear)])
-]),
-level("Level 7 - Löse die Gleichung.",false,[
- step("2·(x-1)² + 8 = 0","-8","2·(x-1)² = -8",[wrong("±√",rootEquation("2·(x-1)² + 8 = 0"),fb.tooEarlyRoot),wrong("+8","2·(x-1)² + 16 = 8","Nicht zielführend: Die 8 muss hier subtrahiert werden."),wrong("·2","4·(x-1)² + 16 = 0","Nicht zielführend: Dadurch werden die Zahlen nur größer.")]),
- step("2·(x-1)² = -8",":2","(x-1)² = -4",[wrong("±√",rootEquation("2·(x-1)² = -8"),fb.removeFactor),wrong("+8","2·(x-1)² + 8 = 0",fb.back),wrong("-1","2·(x-1)² - 1 = -9","Nicht zielführend: Die 1 in der Klammer ist hier noch nicht dran.")]),
- step("(x-1)² = -4","keine Lösung","keine Lösung, da ein Quadrat nicht negativ sein kann",[wrong("±√","x-1 = 2 oder x-1 = -2","Nicht zielführend: Aus -4 kann man im reellen Bereich keine Wurzel ziehen."),wrong("+1","(x-1)² + 1 = -3","Nicht zielführend: Das Problem ist die negative rechte Seite."),wrong("·(-1)","-(x-1)² = 4","Nicht zielführend: Links steht dann das Negative eines Quadrats.")])
-]),
-level("Level 8 - Löse die Gleichung.",false,[
- step("3·(x+2.5)² = 0",":3","(x+2.5)² = 0",[wrong("+2.5","3·(x+2.5)² + 2.5 = 2.5","Nicht zielführend: Die 2.5 in der Klammer wird erst später gebraucht; zuerst sollte der Faktor vor der Klammer entfernt werden."),wrong("-2.5","3·(x+2.5)² - 2.5 = -2.5","Nicht zielführend: Die 2.5 in der Klammer ist hier noch nicht dran."),wrong("·3","9·(x+2.5)² = 0","Nicht zielführend: Dadurch wird die Gleichung nicht einfacher, sondern der Faktor wird größer.")]),
- step("(x+2.5)² = 0","±√","x+2.5 = 0",[wrong("+2.5","(x+2.5)² + 2.5 = 2.5",fb.power),wrong(":2.5","(x+2.5)² : 2.5 = 0","Nicht zielführend: Dadurch verschwindet die Potenz nicht."),wrong("·(-1)","-(x+2.5)² = 0",fb.sign)]),
- step("x+2.5 = 0","-2.5","x = -2.5",[wrong("+2.5","x+5 = 2.5","Nicht zielführend: Die 2.5 muss weg, nicht vergrößert werden."),wrong(":2.5","(x+2.5):2.5 = 0","Nicht zielführend: Jetzt soll x isoliert werden."),wrong("±√",rootEquation("x+2.5 = 0"),fb.linear)])
-])
-];
-
-function setBackground(mode){
-  document.body.style.background = mode==="practice" ? "linear-gradient(135deg,#ffe082,#ffb74d)" : "linear-gradient(135deg,#4facfe,#00f2fe)";
+function renderBonus(){
+ const i=page-bonusStart;
+ if(i===6){app.innerHTML=`<section class="finish"><h2>Auch die Zusatzaufgaben sind geschafft!</h2><p>Du hast die Regeln des grafischen Ableitens angewendet und einen ersten Zusammenhang zwischen Funktionsterm und Ableitung entdeckt.</p>${bonusNav(false)}<div class="actions"><button class="btn" data-action="reset">Neu starten</button></div></section>`;return;}
+ if(i===2){
+  app.innerHTML=bonusHead(i,'Zwei verschiedene Funktionen')+`<p class="task">Gegeben ist der Graph der Ableitungsfunktion f′. Zeichne zwei verschiedene mögliche Graphen von f <strong>in dein Heft</strong>. Beide sollen denselben Graphen der Ableitungsfunktion f′ besitzen. Übernimm die Achsenskalierung des gegebenen Koordinatensystems.</p><div class="source bonus-source"><p class="graphlabel">f′</p>${graph(givenDerivative,drawingBounds,true,false,null,false,null,'Graph von f′')}</div><p>Wenn du beide Graphen gezeichnet hast, vergleiche sie mit möglichen Lösungen.</p><div class="actions"><button class="btn primary" data-action="sketch-check" ${bonus.revealed?'disabled':''}>Lösung kontrollieren</button></div>${bonus.revealed?`<section class="rule" id="bonus-solutions"><h3>Mögliche Lösungen</h3><p>Vergleiche die Graphen in deinem Heft mit diesen drei Beispielen. Die Tangenten an die drei Graphen haben an jeder gemeinsamen Stelle dieselbe Steigung, obwohl die Graphen unterschiedlich hoch liegen.</p><div class="example-grid">${examplesF.map((c,k)=>`<div><p class="graphlabel">Beispiel ${k+1}</p>${graph(c,drawingBounds,true,false,null,false,null,'Graph von f')}</div>`).join('')}</div><p><strong>Selbstkontrolle:</strong> Stimmen die Form und die Tangentensteigungen deiner Graphen mit den Beispielen überein? Sind deine beiden Graphen in y-Richtung gegeneinander verschoben?</p><p>Auch andere Verschiebungen nach oben oder unten sind möglich.</p></section>`:''}${bonusNav(bonus.revealed)}`;return;
+ }
+ if(i===5){
+  app.innerHTML=bonusHead(i,'Entdeckst du eine Regel?')+`<p class="task">Betrachte deine Ergebnisse aus Zusatzaufgabe 4 und 5 in deinem Heft. Erkennst du einen Zusammenhang zwischen den Funktionstermen und den Termen der Ableitungsfunktionen?</p><p>Was vermutest du für die Ableitung von x⁴ und allgemein von x<sup>n</sup>?</p><p><strong>Schreibe deine Vermutung in dein Heft.</strong></p>${bonusNav(true,'Zusatzaufgaben abschließen')}`;return;
+ }
+ const d=bonusTasks[i],t=bonus.choices[i],ready=t.solved&&(!d.formula||t.formulaOK),review=t.wrong===null?null:reviewData(d.source,d.options[t.wrong],d.b,'value',t.tangent,i===1);
+ app.innerHTML=bonusHead(i,d.title)+`<p class="task">${d.prompt}</p><div class="review-layout ${review?'is-review':t.solved?'is-success':''}"><div class="source bonus-source ${d.formula?'tangent-source':''}"><p class="graphlabel">${d.label}</p>${d.formula?'<p class="drawing-note">Zeichne mit Maus oder Finger eine Tangente. Die zugehörige Stelle und die Punkte der Auswahlgraphen werden rot markiert.</p>':''}${d.formula?`<div class="graphbox"><div class="gesture-hand" aria-hidden="true">✍️</div>${graph(d.source,d.b,true,!!d.formula,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,i===1?'Graph von f′':'Graph von f')}</div>`:graph(d.source,d.b,true,!!d.formula,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,i===1?'Graph von f′':'Graph von f')}${d.formula?`<div class="drawing-tools"><button class="btn" data-action="clear-tangent" ${t.tangent===null?'disabled':''}>Tangente löschen</button></div><p class="drawing-status" role="status" aria-live="polite"></p>`:''}</div><fieldset><legend class="sr-only">Passenden Graphen auswählen</legend>${i===1?'<p class="reverse-heading">Gesucht: Graph der Funktion f</p>':''}<div class="choices">${d.options.map((c,k)=>`<label class="choice ${t.solved&&k===d.correct?'correct':''} ${!t.solved&&t.wrong===k?'incorrect':''}"><input type="radio" name="bonus-choice" value="${k}" ${t.selected===k?'checked':''} ${t.solved||review?'disabled':''} aria-label="Graph ${'ABCD'[k]}"><span class="letter">${'ABCD'[k]}</span>${graph(c,d.b,false,false,t.tangent,!!d.formula,review&&t.wrong===k?{...review,sourceTangent:false}:null,t.solved&&k===d.correct?(i===1?'Graph von f':'Graph von f′'):'')}</label>`).join('')}</div></fieldset></div>${review?reviewPanel(review):`<div class="actions">${!t.solved?`<button class="btn primary" data-action="bonus-check" ${t.selected===null?'disabled':''}>Auswahl überprüfen</button>`:''}<p class="feedback ${t.solved?'ok':t.wrong!==null?'no':''}" role="status">${t.solved?'Richtig.':t.wrong!==null?'Noch nicht richtig. Vergleiche die Graphen erneut.':''}</p></div>`}${d.formula&&t.solved?`<section class="rule"><p><strong>Welcher Funktionsterm beschreibt die Ableitungsfunktion f′?</strong></p><p>Schreibe den gesuchten Funktionsterm zuerst in dein Heft. Gib ihn anschließend zur Kontrolle hier ein.</p>${i===4?'<p class="drawing-note">Hinweis: Hochzahlen kannst du mit ^ eingeben, zum Beispiel x^4.</p>':''}<div class="formula-entry"><label for="bonus-formula">f′(x) =</label><input id="bonus-formula" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Funktionsterm" value="${esc(t.formula)}" ${t.formulaOK?'disabled':''}>${!t.formulaOK?'<button class="btn primary" data-action="formula-check">Term überprüfen</button>':''}</div><p class="feedback ${t.formulaOK?'ok':t.formulaTried?'no':''}" role="status">${t.formulaOK?'Richtig!':t.formulaTried?'Noch nicht richtig. Lies den Graphen bei x = 1 und x = 2 ab.':''}</p></section>`:''}${bonusNav(ready)}`;
+ if(d.formula)installDrawing({f:d.source,options:d.options,b:d.b},t);
 }
-function setModeBox(){
-  const box=document.getElementById("modeBox");
-  if(currentMode==="practice"){
-    box.innerText="Erarbeitungsmodus";
-    box.onclick=backToLearningMode;
-  }else{
-    box.innerText="Übungsmodus";
-    box.onclick=openPracticePassword;
-  }
+function bonusAction(action,b){
+ const i=page-bonusStart,t=bonus.choices[i];
+ if(action==='bonus-next'){page++;render(true);return;}
+ if(action==='bonus-home'){page=stations.length;render(true);return;}
+ if(action==='bonus-check'&&t.selected!==null){if(t.selected===bonusTasks[i].correct){t.solved=true;t.wrong=null;}else t.wrong=t.selected;render();if(t.solved)window.scrollTo(0,0);return;}
+ if(action==='retry'&&t.wrong!==null){t.wrong=null;t.selected=null;render();app.querySelector('input[name="bonus-choice"]').focus({preventScroll:true});return;}
+ if(action==='formula-check'){t.formula=document.getElementById('bonus-formula').value;t.formulaOK=correctFormula(t.formula,i);t.formulaTried=true;render();return;}
+ if(action==='sketch-check'){bonus.revealed=true;render();document.getElementById('bonus-solutions').scrollIntoView({block:'nearest'});return;}
 }
-function openPracticePassword(){
-  currentMode="practice";
-  setBackground("practice");
-  setModeBox();
-  reviewMode=true;
-  failed=false;
-  document.getElementById("rightPanel").style.display="none";
-  document.getElementById("levelTitle").innerText="Übungsmodus";
-  document.getElementById("bar").style.width="0%";
-  document.getElementById("history").innerHTML=`
-    <div class='worksheet'>
-      <div class='worksheetTitle'>Passwort eingeben</div>
-      <p>Gib das Passwort ein, um den Übungsmodus zu öffnen.</p>
-    </div>
-  `;
-  document.getElementById("buttons").innerHTML=`
-    <div class='inputArea'>
-      <input id='practicePassword' type='password'>
-      <button class='darkBtn' onclick='checkPracticePassword()'>Öffnen</button>
-      <div id='practiceFeedback'></div>
-    </div>
-  `;
-  renderLevelNav();
-}
-function checkPracticePassword(){
-  const value=document.getElementById("practicePassword").value.trim();
-  const feedback=document.getElementById("practiceFeedback");
-  if(value==="55"){
-    showPracticePage();
-  }else{
-    feedback.innerHTML=`<div class='feedback'>Das Passwort stimmt noch nicht. Probiere es nochmal.</div>`;
-  }
-}
-function showPracticePage(){
-  currentMode="practice";
-  setBackground("practice");
-  setModeBox();
-  reviewMode=true;
-  failed=false;
-  document.getElementById("rightPanel").style.display="none";
-  document.getElementById("levelTitle").innerText="Übungsmodus";
-  document.getElementById("bar").style.width="0%";
-  document.getElementById("history").innerHTML=`
-    <div class='worksheet'>
-      <div class='worksheetTitle'>Übungsmodus</div>
-      <p style='font-size:20px;font-weight:bold;'>Buch Seite 151/152</p>
-      <p>Wähle eine Aufgabe aus. Für jede richtige Teilaufgabe bekommst du einen Stern. Für eine teilweise richtige Teilaufgabe bekommst du einen halben Stern.</p>
-      <div style='display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px;'>
-        ${practiceTile(1)}
-        ${practiceTile(2)}
-        ${practiceTile(4)}
-        ${practiceTile(10)}
-        ${lockedPracticeTile(12)}
-      </div>
-    </div>
-  `;
-  document.getElementById("buttons").innerHTML="";
-  renderLevelNav();
-}
+app.addEventListener('input',ev=>{if(ev.target.id==='bonus-formula'){const t=bonus.choices[page-bonusStart];t.formula=ev.target.value;t.formulaTried=false;}});
+app.addEventListener('keydown',ev=>{if(ev.target.id==='bonus-formula'&&ev.key==='Enter'){ev.preventDefault();bonusAction('formula-check');}});
 
-function allMainPracticeStarsCollected(){
-  const required=["1_e","1_f","1_g","1_h","2_a","2_d","2_g","4_a","4_b","10_a","10_b","10_c"];
-  return required.every(key=>completedPracticeSubtasks.has(key));
-}
-
-function getPracticeLabels(n){
-  if(n===1)return ["e","f","g","h"];
-  if(n===2)return ["a","d","g"];
-  if(n===4)return ["a","b"];
-  if(n===10)return ["a","b","c"];
-  return [];
-}
-
-function practiceTile(n){
-  const labels=getPracticeLabels(n);
-  const stars=labels.map(label=>{
-    const key=`${n}_${label}`;
-    if(completedPracticeSubtasks.has(key))return "⭐";
-    if(partialPracticeSubtasks.has(key))return "★½";
-    return "☆";
-  }).join(" ");
-  return `<button style='font-size:21px;font-weight:bold;padding:22px;background:white;border:2px solid #333;' onclick='openPracticeTask(${n})'>Aufgabe ${n}<br><span style='font-size:18px;'>${stars}</span></button>`;
-}
-
-function lockedPracticeTile(n){
-  const unlocked=extraPracticeUnlocked||allMainPracticeStarsCollected();
-  if(unlocked){
-    return `<button style='font-size:21px;font-weight:bold;padding:22px;background:linear-gradient(135deg,#b388ff,#ffd54f);border:2px solid #333;color:#1a1a1a;grid-column:1 / span 2;' onclick='openExtraPracticeTask()'>Bonusaufgabe<br><span style='font-size:24px;'>✨</span></button>`;
-  }
-  return `<button style='font-size:21px;font-weight:bold;padding:22px;background:#ddd;border:2px solid #999;color:#666;grid-column:1 / span 2;' onclick='showLockedPracticeInfo()'>Bonusaufgabe<br><span style='font-size:24px;'>🔒</span></button>`;
-}
-
-function showLockedPracticeInfo(){
-  document.getElementById("buttons").innerHTML=`
-    <div class='inputArea'>
-      <p><b>Löse erst alle anderen Aufgaben, dann werden diese Kacheln freigeschaltet.</b></p>
-      <p>Alternativ kannst du deine Lehrkraft nach dem Passwort fragen.</p>
-      <input id='extraPassword' type='password'>
-      <button class='darkBtn' onclick='checkExtraPassword()'>Freischalten</button>
-      <div id='extraPasswordFeedback'></div>
-    </div>
-  `;
-}
-
-function checkExtraPassword(){
-  const value=document.getElementById("extraPassword").value.trim();
-  if(value==="13"){
-    extraPracticeUnlocked=true;
-    document.getElementById("extraPasswordFeedback").innerHTML=`<div class='success'>Freigeschaltet!</div>`;
-    setTimeout(showPracticePage,700);
-  }else{
-    document.getElementById("extraPasswordFeedback").innerHTML=`<div class='feedback'>Das Passwort stimmt noch nicht.</div>`;
-  }
-}
-
-function openExtraPracticeTask(){
-  extraPracticeUnlocked=true;
-  document.getElementById("levelTitle").innerText=`Übungsmodus - Aufgabe 12`;
-  document.getElementById("history").innerHTML=`<div class='worksheet'><div class='worksheetTitle'>Aufgabe 12 - S. 152</div><p>Trage das Ergebnis in Metern ein. Gerundete Werte im passenden Bereich werden akzeptiert.</p></div>`;
-  document.getElementById("buttons").innerHTML=`
-    <div class='inputArea'>
-      <label style='font-weight:bold;'>Ergebnis in m:</label>
-      <input id='bonusAnswer'>
-      <button class='darkBtn' onclick='checkBonusTask()'>Prüfen</button>
-      <div id='bonusFeedback'></div>
-      <button onclick='showPracticePage()'>Zurück zur Übersicht</button>
-    </div>`;
-  renderLevelNav();
-}
-
-function checkBonusTask(){
-  const raw=document.getElementById("bonusAnswer").value.trim().replace(",",".");
-  const value=parseFloat(raw);
-  const feedback=document.getElementById("bonusFeedback");
-  if(!isNaN(value)&&value>=6.5&&value<=6.9){
-    feedback.innerHTML=`<div style='font-size:28px;font-weight:bold;text-align:center;color:#1b5e20;margin:18px 0;'>🔥 Mega! Bonusaufgabe geschafft! 🔥</div><div style='font-size:22px;text-align:center;'>Du hast dir den Expertenstatus verdient ⭐🚀</div>`;
-    document.body.style.background="linear-gradient(135deg,#7b1fa2,#ffca28,#00e676)";
-  }else{
-    feedback.innerHTML=`<div class='feedback'>Noch nicht richtig. Prüfe deine Rundung nochmal.</div>`;
-  }
-}
-
-function openPracticeTask(n){
-  document.getElementById("levelTitle").innerText=`Übungsmodus - Aufgabe ${n}`;
-  let hint="";
-  if(n===1||n===2){
-    hint=`Trage die Lösungen der Gleichungen ein und prüfe das Ergebnis. Die Reihenfolge der Lösungen ist egal. Brüche werden wie folgt angegeben: z.B -7/3.<br>Gibt es keine Lösung so trage "keine Lösung" in eins der Felder ein.<br>Gibt es nur eine Lösung, so trage nur in ein Feld eine Lösung ein.`;
-  }
-  if(n===10){
-    hint=`Kommen in deiner Lösung Ausdrücke mit Wurzeln vor, kannst du dies wie folgt schreiben: Wurzel(5)+8`;
-  }
-  if(n===4){
-    hint=`Trage die Koordinaten der Scheitelpunkte in die Felder ein. Die Reihenfolge der beiden Scheitelpunkte ist egal.`;
-  }
-  document.getElementById("history").innerHTML=`<div class='worksheet'><div class='worksheetTitle'>Aufgabe ${n} - S. 151/152</div><p>${hint}</p>${practiceHelpButtons(n)}</div>`;
-
-  let html="<div class='inputArea'>";
-  getPracticeLabels(n).forEach(label=>{
-    html+=practiceInput(n,label);
-  });
-  html+=`<button class='darkBtn' onclick='checkPracticeTask(${n})'>Prüfen</button><div id='practiceTaskFeedback'></div><button onclick='showPracticePage()'>Zurück zur Übersicht</button></div>`;
-  document.getElementById("buttons").innerHTML=html;
-}
-
-function practiceHelpButtons(n){
-  if(n===1){
-    return `<button onclick='showPracticeHelp("Die ersten beiden Schritte des Lösungsverfahren sind nicht notwendig bei Aufgabe 1. Du kannst direkt mit dem dritten Schritt starten.")'>Hilfe</button><div id='practiceHelp' class='smallHint'></div>`;
-  }
-  if(n===2){
-    return `<button onclick='showPracticeHelp("Führe die vier Lösungsschritte, welche wir uns erarbeitet haben, durch.")'>Hilfe</button><div id='practiceHelp' class='smallHint'></div>`;
-  }
-  if(n===4){
-    return `<button onclick='showPracticeHelp("Überlege, wie man den Schnittpunkt von zwei Graphen bestimmen kann.")'>Hilfe</button><button onclick='showPracticeHelp("Ansatz für a) (x+2)^2=9. Nun kann die Gleichung gelöst werden.")'>Noch mehr Hilfe</button><div id='practiceHelp' class='smallHint'></div>`;
-  }
-  return "";
-}
-
-function showPracticeHelp(text){
-  const box=document.getElementById("practiceHelp");
-  if(box)box.innerHTML=`<div style='margin-top:10px;padding:10px;background:#eef7ff;border-radius:8px;'>${text}</div>`;
-}
-
-function getSavedPracticeValue(n,label,index){
-  return (practiceAnswers[`${n}_${label}_${index}`] || "").replaceAll("'","&#39;");
-}
-
-function practiceInput(n,label){
-  const key=`${n}_${label}`;
-  let star="";
-  if(completedPracticeSubtasks.has(key))star=" ⭐";
-  else if(partialPracticeSubtasks.has(key))star=" ★½";
-
-  if(n===4){
-    return `
-      <div style='margin:14px 0;padding:10px;background:white;border-radius:10px;'>
-        <div style='font-weight:bold;margin-bottom:8px;'>${label})${star}</div>
-        <span>S₁(</span><input id='practice_${label}_1' value='${getSavedPracticeValue(n,label,1)}' style='width:70px;display:inline-block;'>
-        <span>|</span><input id='practice_${label}_2' value='${getSavedPracticeValue(n,label,2)}' style='width:70px;display:inline-block;'>
-        <span>) und S₂(</span><input id='practice_${label}_3' value='${getSavedPracticeValue(n,label,3)}' style='width:70px;display:inline-block;'>
-        <span>|</span><input id='practice_${label}_4' value='${getSavedPracticeValue(n,label,4)}' style='width:70px;display:inline-block;'>
-        <span>)</span>
-      </div>`;
-  }
-
-  return `
-    <div style='margin:14px 0;padding:10px;background:white;border-radius:10px;'>
-      <div style='font-weight:bold;margin-bottom:8px;'>${label})${star}</div>
-      <input id='practice_${label}_1' value='${getSavedPracticeValue(n,label,1)}' placeholder='Lösung 1' style='width:45%;display:inline-block;'>
-      <span style='margin:0 6px;'>und</span>
-      <input id='practice_${label}_2' value='${getSavedPracticeValue(n,label,2)}' placeholder='Lösung 2' style='width:45%;display:inline-block;'>
-    </div>`;
-}
-
-function normalizeAnswer(value){
-  return value
-    .toLowerCase()
-    .replaceAll(" ","")
-    .replaceAll(",",".")
-    .replaceAll("wurzel","√")
-    .replaceAll("sqrt","√")
-    .replaceAll("(","")
-    .replaceAll(")","");
-}
-
-function savePracticeInputs(n,label,count){
-  for(let i=1;i<=count;i++){
-    const el=document.getElementById(`practice_${label}_${i}`);
-    if(el)practiceAnswers[`${n}_${label}_${i}`]=el.value;
-  }
-}
-
-function scorePair(label,acceptedPairs){
-  const v1=normalizeAnswer(document.getElementById(`practice_${label}_1`).value.trim());
-  const v2=normalizeAnswer(document.getElementById(`practice_${label}_2`).value.trim());
-
-  return acceptedPairs.reduce((best,pair)=>{
-    const a=normalizeAnswer(pair[0]);
-    const b=normalizeAnswer(pair[1]);
-
-    if(b===""){
-      const okSingle=(v1===a&&v2==="")||(v2===a&&v1==="");
-      return Math.max(best,okSingle?1:0);
-    }
-
-    const full=(v1===a&&v2===b)||(v1===b&&v2===a);
-    const half=(v1===a||v1===b||v2===a||v2===b);
-    return Math.max(best,full?1:(half?0.5:0));
-  },0);
-}
-
-function scorePoints(label,acceptedPairs){
-  const values=[1,2,3,4].map(i=>normalizeAnswer(document.getElementById(`practice_${label}_${i}`).value.trim()));
-  return acceptedPairs.reduce((best,pair)=>{
-    const p1=[normalizeAnswer(pair[0][0]),normalizeAnswer(pair[0][1])];
-    const p2=[normalizeAnswer(pair[1][0]),normalizeAnswer(pair[1][1])];
-    const entered1=[values[0],values[1]];
-    const entered2=[values[2],values[3]];
-    const firstMatchesP1=entered1[0]===p1[0]&&entered1[1]===p1[1];
-    const firstMatchesP2=entered1[0]===p2[0]&&entered1[1]===p2[1];
-    const secondMatchesP1=entered2[0]===p1[0]&&entered2[1]===p1[1];
-    const secondMatchesP2=entered2[0]===p2[0]&&entered2[1]===p2[1];
-    const full=(firstMatchesP1&&secondMatchesP2)||(firstMatchesP2&&secondMatchesP1);
-    const half=firstMatchesP1||firstMatchesP2||secondMatchesP1||secondMatchesP2;
-    return Math.max(best,full?1:(half?0.5:0));
-  },0);
-}
-
-function updatePracticeStar(n,label,score){
-  const key=`${n}_${label}`;
-  if(score===1){
-    completedPracticeSubtasks.add(key);
-    partialPracticeSubtasks.delete(key);
-  }else if(score===0.5){
-    if(!completedPracticeSubtasks.has(key))partialPracticeSubtasks.add(key);
-  }else{
-    if(!completedPracticeSubtasks.has(key))partialPracticeSubtasks.delete(key);
-  }
-}
-
-function checkPracticeTask(n){
-  const solutions={
-    1:{
-      e:[["2,3",""]],
-      f:[["6/5","-2/5"]],
-      g:[["keine lösung",""]],
-      h:[["5/4","-7/4"]]
-    },
-    2:{
-      a:[["2","-18"]],
-      d:[["-3","-9"]],
-      g:[["0","-1"]]
-    },
-    10:{
-      a:[["1/5","-3/5"]],
-      b:[["7+√8","7-√8"],["√8+7","-√8+7"],["7+√(8)","7-√(8)"],["√(8)+7","-√(8)+7"],["7+wurzel(8)","7-wurzel(8)"],["wurzel(8)+7","-wurzel(8)+7"]],
-      c:[["-1,5",""]]
-    }
-  };
-
-  let allCorrect=true;
-  let feedback="";
-
-  if(n===4){
-    const pointSolutions={
-      a:[[["1","9"],["-5","9"]]],
-      b:[[["5,5","13"],["-2,5","13"]]]
-    };
-
-    Object.keys(pointSolutions).forEach(label=>{
-      savePracticeInputs(n,label,4);
-      const score=scorePoints(label,pointSolutions[label]);
-      updatePracticeStar(n,label,score);
-      if(score===1){
-        feedback+=`<div class='success'>${label}) richtig ⭐</div>`;
-      }else if(score===0.5){
-        allCorrect=false;
-        feedback+=`<div class='success'>${label}) teilweise richtig ★½</div>`;
-      }else{
-        allCorrect=false;
-        feedback+=`<div class='feedback'>${label}) noch nicht richtig</div>`;
-      }
-    });
-  }else{
-    const task=solutions[n];
-    Object.keys(task).forEach(label=>{
-      savePracticeInputs(n,label,2);
-      const score=scorePair(label,task[label]);
-      updatePracticeStar(n,label,score);
-      if(score===1){
-        feedback+=`<div class='success'>${label}) richtig ⭐</div>`;
-      }else if(score===0.5){
-        allCorrect=false;
-        feedback+=`<div class='success'>${label}) teilweise richtig ★½</div>`;
-      }else{
-        allCorrect=false;
-        feedback+=`<div class='feedback'>${label}) noch nicht richtig</div>`;
-      }
-    });
-  }
-
-  if(allCorrect){
-    feedback+=`<div class='success' style='font-size:20px;margin-top:10px;'>Aufgabe ${n} vollständig geschafft ⭐</div>`;
-  }
-  if(allMainPracticeStarsCollected()&&!extraPracticeUnlocked){
-    extraPracticeUnlocked=true;
-    feedback+=`<div class='success' style='font-size:20px;margin-top:10px;'>Alle bisherigen Sterne gesammelt! Die Bonuskacheln sind jetzt freigeschaltet ✨</div>`;
-  }
-  document.getElementById("practiceTaskFeedback").innerHTML=feedback;
-}
-
-function backToLearningMode(){
-  currentMode="learning";
-  setBackground("learning");
-  setModeBox();
-  levelIndex=0;
-  stepIndex=0;
-  failed=false;
-  reviewMode=false;
-  history=[{eq:levels[0].steps[0].eq,op:null}];
-  renderLevelNav();
-  render();
-}
-function resetLevel(){stepIndex=0;failed=false;reviewMode=false;history=[{eq:levels[levelIndex].steps[0].eq,op:null}];renderLevelNav();render();}
-function restartGame(){currentMode="learning";setBackground("learning");setModeBox();levelIndex=0;stepIndex=0;failed=false;reviewMode=false;worksheetGateShown=false;history=[{eq:levels[0].steps[0].eq,op:null}];renderLevelNav();render();}
-function renderLevelNav(){
-  setModeBox();
-  const nav=document.getElementById("levelNavList");
-  let html="";
-
-  let highestUnlocked=0;
-  if(completedLevels.size>0){
-    highestUnlocked=Math.min(Math.max(...Array.from(completedLevels))+1,levels.length-1);
-  }
-
-  for(let i=0;i<=highestUnlocked;i++){
-    const done=completedLevels.has(i);
-    const active=currentMode==="learning" && i===levelIndex;
-    html+=`<div class='levelItem ${done?'done':''} ${active?'active':''}' onclick='jumpToLevel(${i})'>Level ${i+1}</div>`;
-  }
-
-  if(level9Completed || completedLevels.has(levels.length-1)){
-    html+=`<div class='levelItem ${level9Completed?'done':''} ${currentMode==='level9'?'active':''}' onclick='jumpToLevel(8)'>Level 9</div>`;
-  }
-
-  if(level10Completed || level9Completed){
-    html+=`<div class='levelItem ${level10Completed?'done':''} ${currentMode==='level10'?'active':''}' onclick='jumpToLevel(9)'>Level 10</div>`;
-  }
-
-  nav.innerHTML=html || "Noch kein Level geschafft.";
-}
-
-function jumpToLevel(index){
-  if(index===8 && (level9Completed || completedLevels.has(levels.length-1))){
-    showLevel9();
-    return;
-  }
-
-  if(index===9 && (level10Completed || level9Completed)){
-    showLevel10();
-    return;
-  }
-
-  let highestUnlocked=0;
-  if(completedLevels.size>0){
-    highestUnlocked=Math.min(Math.max(...Array.from(completedLevels))+1,levels.length-1);
-  }
-
-  if(index<0 || index>highestUnlocked)return;
-
-  currentMode="learning";
-  setBackground("learning");
-  setModeBox();
-  levelIndex=index;
-  stepIndex=0;
-  failed=false;
-  reviewMode=false;
-  history=[{eq:levels[levelIndex].steps[0].eq,op:null}];
-  renderLevelNav();
-  render();
-}
-
-function choose(option){
-  if(failed||reviewMode)return;
-  const current=levels[levelIndex].steps[stepIndex];
-  const result=option.correct?current.result:option.result;
-  history[history.length-1].op=option.text;
-  history.push({eq:result,op:null});
-  renderHistory();
-  renderDescriptions();
-  updateProgress();
-
-  if(option.correct){
-    if(levels[levelIndex].collectDescriptions && !descriptions[stepIndex]){
-      askDescription();
-    }else{
-      stepIndex++;
-      render();
-    }
-  }else{
-    failed=true;
-    showWrong(option.msg);
-  }
-}
-
-function showWrong(msg){
-  document.getElementById("buttons").innerHTML=`<div class='feedback'>${msg||"Nicht zielführend."}</div><button class='restart' onclick='resetLevel()'>Neustart</button>`;
-}
-
-function askDescription(){
-  const help=stepIndex===0?`<button onclick='showDescriptionHelp()'>Hilfe</button><div id='helpText' class='smallHint' style='display:none;'>Zum Beispiel: Den konstanten Term auf eine Seite bringen.</div>`:"";
-  document.getElementById("buttons").innerHTML=`<div class='inputArea'>${stepIndex===0?`<p><b>Wir wollen nun eine Anleitung für das Lösungsverfahren schreiben.</b></p>`:""}<p><b>Beschreibe den gemachten Schritt. Verallgemeinere dabei die Beschreibung, sodass sie auch für andere Gleichungen dieser Art gültig ist.</b></p>${help}<input id='inputDesc' oninput='toggleDescriptionButton()'><button id='descNextBtn' class='darkBtn' onclick='saveDescription()' disabled>Weiter</button></div>`;
-}
-
-function showDescriptionHelp(){
-  const help=document.getElementById("helpText");
-  if(help)help.style.display="block";
-}
-
-function toggleDescriptionButton(){
-  const input=document.getElementById("inputDesc");
-  const btn=document.getElementById("descNextBtn");
-  if(btn&&input)btn.disabled=input.value.trim().length===0;
-}
-
-function saveDescription(){
-  const input=document.getElementById("inputDesc");
-  const value=input.value.trim();
-  if(value.length===0)return;
-  descriptions[stepIndex]=value;
-  stepIndex++;
-  render();
-}
-
-function renderHistory(){
-  let html="";
-  history.forEach(item=>{
-    html+=`<div class='eqline'><span>${item.eq}</span><span class='operation'>${item.op?"| "+item.op:""}</span></div>`;
-  });
-  document.getElementById("history").innerHTML=html;
-}
-
-function renderDescriptions(){
-  const panel=document.getElementById("rightPanel");
-  const desc=document.getElementById("desc");
-  if(levelIndex===0&&descriptions.length===0){
-    panel.style.display="none";
-    desc.innerHTML="";
-    return;
-  }
-  panel.style.display="block";
-  if(descriptions.length===0){
-    desc.innerHTML=`<p class='smallHint'>Ab Level 2 sammelst du hier deine Beschreibungen.</p>`;
-    return;
-  }
-  desc.innerHTML=descriptions.map((d,i)=>d?`<div class='descItem'>${i+1}. ${d}</div>`:"").join("");
-}
-
-function updateProgress(){
-  const total=levels[levelIndex]?levels[levelIndex].steps.length:1;
-  document.getElementById("bar").style.width=Math.min((stepIndex/total)*100,100)+"%";
-}
-
-function render(){
-  currentMode="learning";
-  renderHistory();
-  renderDescriptions();
-  updateProgress();
-  const currentLevel=levels[levelIndex];
-  const current=currentLevel.steps[stepIndex];
-  document.getElementById("levelTitle").innerText=currentLevel.title;
-  const buttons=document.getElementById("buttons");
-  buttons.innerHTML="";
-
-  if(stepIndex>=currentLevel.steps.length){
-    showLevelReview();
-    return;
-  }
-
-  buttons.innerHTML=`<div class='prompt'>Welche Äquivalenzumformung soll durchgeführt werden?</div>`;
-  const options=shuffle([{text:current.correctOp,correct:true},...current.wrongs.map(w=>({text:w.op,correct:false,result:w.result,msg:w.msg}))]);
-  options.forEach(o=>{
-    const b=document.createElement("button");
-    b.innerText=o.text;
-    b.onclick=()=>choose(o);
-    buttons.appendChild(b);
-  });
-  renderLevelNav();
-}
-
-function showLevelReview(){
-  reviewMode=true;
-  completedLevels.add(levelIndex);
-  renderLevelNav();
-  document.getElementById("bar").style.width="100%";
-
-  if(levelIndex===4&&!worksheetGateShown){
-    worksheetGateShown=true;
-    document.getElementById("buttons").innerHTML=`<div class='inputArea'><div style="font-size:26px;font-weight:bold;text-align:center;margin:10px 0;">Alle Level geschafft 🎉</div><div class="finishBig">Fülle nun das Arbeitsblatt aus</div><button class='restart' onclick='restartGame()'>Nochmal spielen</button><button class='darkBtn' onclick='startLevel6()'>Arbeitsblatt ist ausgefüllt</button></div>`;
-    return;
-  }
-
-  if(levelIndex===7){
-    document.getElementById("buttons").innerHTML=`<div class='specialHint'>Achtung: Das ist ein besonderer Fall mit nur einer Lösung.</div><button class='darkBtn' onclick='continueAfterReview()'>Weiter</button>`;
-    return;
-  }
-
-  if(levelIndex>=5){
-    document.getElementById("buttons").innerHTML=`<button class='darkBtn' onclick='continueAfterReview()'>Weiter</button>`;
-    return;
-  }
-
-  if(levelIndex>=1){
-    document.getElementById("buttons").innerHTML=`<div class='inputArea'><p><b>Passt die Beschreibung rechts noch oder möchtest du sie ändern?</b></p><button class='darkBtn' onclick='continueAfterReview()'>Passt so</button><button onclick='editDescriptions()'>Beschreibung ändern</button></div>`;
-  }else{
-    document.getElementById("buttons").innerHTML=`<button class='darkBtn' onclick='nextLevel()'>Nächstes Level</button>`;
-  }
-}
-
-function startLevel6(){
-  levelIndex=5;
-  stepIndex=0;
-  failed=false;
-  reviewMode=false;
-  history=[{eq:levels[levelIndex].steps[0].eq,op:null}];
-  renderLevelNav();
-  render();
-}
-
-function editDescriptions(){
-  const values=descriptions.length?descriptions:defaultDescriptions;
-  let inputs="";
-  for(let i=0;i<4;i++){
-    inputs+=`<label>${i+1}.<input id='edit${i}' value='${values[i]||""}'></label>`;
-  }
-  document.getElementById("buttons").innerHTML=`<div class='inputArea'><p><b>Ändere deine Beschreibung:</b></p>${inputs}<button class='darkBtn' onclick='saveEditedDescriptions()'>Speichern und weiter</button></div>`;
-}
-
-function saveEditedDescriptions(){
-  descriptions=[];
-  for(let i=0;i<4;i++){
-    const value=document.getElementById("edit"+i).value.trim();
-    descriptions[i]=value||defaultDescriptions[i];
-  }
-  renderDescriptions();
-  continueAfterReview();
-}
-
-function continueAfterReview(){
-  if(levelIndex>=levels.length-1){
-    showLevel9();
-    return;
-  }
-  nextLevel();
-}
-
-function nextLevel(){
-  levelIndex++;
-  stepIndex=0;
-  failed=false;
-  reviewMode=false;
-  history=[{eq:levels[levelIndex].steps[0].eq,op:null}];
-  renderLevelNav();
-  render();
-}
-
-function showLevel9(){
-  currentMode="level9";
-  reviewMode=true;
-  document.getElementById("levelTitle").innerText="Level 9 - Ordne jeder Gleichung ihre Lösungen zu.";
-  document.getElementById("bar").style.width="100%";
-  document.getElementById("rightPanel").style.display="none";
-  document.getElementById("history").innerHTML=`<div class='worksheet'><div class='worksheetTitle'>7 a) ☒ Ordne jeder Gleichung ihre Lösungen zu.</div><div class='pieces'><div class='piece orange' style='--rot:3deg'>(x − 7)² = 7 <span class='letterBubble'>A</span></div><div class='piece blue' style='--rot:-3deg'>(x + 7)² = 7 <span class='letterBubble'>B</span></div><div class='piece green' style='--rot:-3deg'>(x − √7)² = 7 <span class='letterBubble'>C</span></div><div class='piece yellow' style='--rot:0deg'><span class='bubble'>1</span>x₁ = √7 − 7; x₂ = −√7 − 7</div><div class='piece red' style='--rot:3deg'><span class='bubble'>2</span>x₁ = √7 + 7; x₂ = −√7 + 7</div><div class='piece gray' style='--rot:-3deg'><span class='bubble'>3</span>x₁ = 2 · √7; x₂ = 0</div></div></div>`;
-  document.getElementById("buttons").innerHTML=`<div class='inputArea'><div class='matchRow'><label>A -</label><input id='ansA'></div><div class='matchRow'><label>B -</label><input id='ansB'></div><div class='matchRow'><label>C -</label><input id='ansC'></div><button class='darkBtn' onclick='checkLevel9()'>Prüfen</button><div id='matchFeedback'></div></div>`;
-  renderLevelNav();
-}
-
-function checkLevel9(){
-  const a=document.getElementById("ansA").value.trim();
-  const b=document.getElementById("ansB").value.trim();
-  const c=document.getElementById("ansC").value.trim();
-  const fb=document.getElementById("matchFeedback");
-  if(a==="2"&&b==="1"&&c==="3"){
-    level9Completed=true;
-    renderLevelNav();
-    fb.innerHTML=`<div class='success'>Richtig! Sehr gut zugeordnet 🎉</div><button class='darkBtn' onclick='showLevel10()'>Weiter zu Level 10</button><button class='restart' onclick='restartGame()'>Nochmal spielen</button>`;
-  }else{
-    fb.innerHTML=`<div class='feedback'>Noch nicht richtig. Probiere es nochmal.</div>`;
-  }
-}
-
-function showLevel10(){
-  currentMode="level10";
-  reviewMode=true;
-  document.getElementById("levelTitle").innerText="Level 10 - Graphische Bedeutung erkennen.";
-  document.getElementById("bar").style.width="100%";
-  document.getElementById("rightPanel").style.display="none";
-  document.getElementById("history").innerHTML=`<div class='worksheet'><div class='worksheetTitle'>Was beschreibt die Gleichung</div><div style='font-size:24px;font-weight:bold;text-align:center;margin:16px 0;'>3·(x+2)² - 27 = 4</div><div style='font-size:20px;text-align:center;'>graphisch?</div></div>`;
-  document.getElementById("buttons").innerHTML=`<div class='prompt'>Wähle die passende Beschreibung aus.</div><button onclick='checkLevel10(false)'>a) Schnittpunkt von einer Normalparabel und einer konstanten Funktion</button><button onclick='checkLevel10(false)'>b) Schnittpunkt von zwei linearen Funktionen</button><button onclick='checkLevel10(false)'>c) Schnittpunkt einer gestreckten Normalparabel und einer linearen Funktion</button><button onclick='checkLevel10(true)'>d) Schnittpunkt einer quadratischen Funktion und einer konstanten Funktion</button><div id='level10Feedback'></div>`;
-  renderLevelNav();
-}
-
-function checkLevel10(correct){
-  const fb=document.getElementById("level10Feedback");
-  if(correct){
-    level10Completed=true;
-    renderLevelNav();
-    fb.innerHTML=`<div class='success'>Richtig! Links steht eine quadratische Funktion, rechts eine konstante Funktion.</div><button class='darkBtn' onclick='showFinalCongrats()'>Fertig</button><button class='restart' onclick='restartGame()'>Nochmal spielen</button>`;
-  }else{
-    fb.innerHTML=`<div class='feedback'>Noch nicht richtig. Probiere es nochmal.</div>`;
-  }
-}
-
-function showFinalCongrats(){
-  currentMode="final";
-  setBackground("learning");
-  document.getElementById("levelTitle").innerText="Fertig 🎉";
-  document.getElementById("bar").style.width="100%";
-  document.getElementById("rightPanel").style.display="none";
-  document.getElementById("history").innerHTML=`<div class='worksheet'><div style='font-size:30px;font-weight:bold;text-align:center;margin:12px 0;color:#1b5e20;'>Herzlichen Glückwunsch!</div><div style='font-size:22px;text-align:center;line-height:1.5;'>Du hast erstmal alle Level geschafft.<br>Du bist besonders gut und schnell!</div></div>`;
-  document.getElementById("buttons").innerHTML=`<button class='restart' onclick='restartGame()'>Nochmal spielen</button>`;
-  renderLevelNav();
-}
-
-resetLevel();
+render();
 </script>
 </body>
 </html>
