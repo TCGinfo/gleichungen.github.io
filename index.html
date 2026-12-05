@@ -118,7 +118,6 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .review-feedback { border-left: 4px solid var(--bad); background: var(--paper); padding: 20px 24px; margin: 24px 0 0; border-radius: 0 6px 6px 0; }
 .review-feedback .feedback { font-size: 21px; color: var(--bad); margin: 0 0 8px; }
 .review-question { color: var(--ink); font-weight: 550; font-size: 20px; }
-.review-feedback .legend-note { font-size: 16px; color: var(--muted); margin: 0; }
 .review-feedback .actions { margin-top: 15px; }
 /* Tippansicht: beide Paare als klare Vergleichsfläche. */
 .hint-comparison { max-width: 1140px; margin: 0 auto; }
@@ -218,6 +217,70 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .is-review .tangent-instruction, .is-success .tangent-instruction { order: 2; }
 .reverse-heading { font-size: 19px; font-weight: 700; color: #244c70; margin: 0 0 10px; }
 @media (max-width: 700px) { .focus-instruction { font-size: 17px; margin-top: -6px; } .tangent-instruction { font-size: 16px; } .gesture-hand { font-size: 24px; top: 8px; right: 10px; } }
+
+/* Seite 0: identische, direkt ausgerichtete Koordinatensysteme. */
+.page-zero-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.page-zero-grid .source { width:100%; max-width:none; margin:0; padding:12px; min-width:0; }
+.page-zero-grid .graphlabel { font-size:clamp(16px,2.1vw,22px); line-height:1.35; margin:0 0 8px; }
+.page-zero-grid .source .graph { width:100%; height:auto; max-height:none; }
+.prep-panel { margin-top:18px; }
+.prep-progress { font-size:18px; font-weight:700; color:var(--ink); }
+.prep-instruction { margin:16px 0; font-size:19px; line-height:1.45; }
+.curve-reveal { opacity:0; animation:fadeCurve 1.8s ease forwards; }
+@keyframes fadeCurve { from { opacity:0; } to { opacity:1; } }
+.prep-dialog { border:1px solid var(--line); border-top:5px solid var(--accent); border-radius:10px; padding:clamp(25px,5vw,54px); width:min(90vw,640px); max-width:90vw; color:var(--ink); background:var(--paper); text-align:center; box-shadow:0 12px 50px #152b4040; }
+.prep-dialog::backdrop { background:rgba(20,36,51,.65); }
+.prep-dialog h2 { font-size:clamp(32px,5vw,48px); margin:0 0 18px; }
+.prep-dialog p { font-size:20px; margin:0 0 24px; }
+.prep-dialog .actions { justify-content:center; gap:16px; }
+.prep-dialog .btn { font-size:22px; min-width:120px; min-height:56px; }
+@media (max-width:620px) { .page-zero-grid { gap:8px; } .page-zero-grid .source { padding:5px; } .page-zero-grid .graphlabel { font-size:15px; } .prep-instruction { font-size:17px; } }
+@media (prefers-reduced-motion:reduce) { .curve-reveal { animation:none; opacity:1; } }
+
+/* Farblich verknüpfte Übertragung der Tangentensteigung auf Seite 0. */
+#prep-left .exact-tangent line, #prep-left .ink { stroke:#2f8f46; }
+#prep-left .exact-tangent circle { fill:#c32b35; }
+.prep-axis-value { font-family:Arial,sans-serif; font-size:10px; font-weight:700; paint-order:stroke; stroke:white; stroke-width:2.5px; stroke-linejoin:round; }
+.prep-transition { font-size:clamp(20px,2.4vw,25px); font-weight:600; line-height:1.5; }
+/* Tippansicht: zwei gestapelte Graphenpaare mit dem Tipp dazwischen.
+   Die drei Spalten bleiben auch auf iPads im Hochformat erhalten. */
+.hint-comparison {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);
+  gap:clamp(8px,1.3vw,18px);
+  align-items:center;
+  max-width:1200px;
+  margin:0 auto;
+}
+.hint-comparison > * { min-width:0; }
+.hint-comparison .hint-pair { margin:0; padding:10px 8px; align-self:start; }
+.hint-comparison .hint-pair h3 { font-size:clamp(14px,1.55vw,19px); line-height:1.3; text-align:center; margin:0 0 6px; padding:0; }
+.hint-comparison .hint-pair-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+.hint-comparison .hint-graph { width:100%; min-width:0; max-width:330px; margin:0 auto; }
+.hint-comparison .hint-graph .graphlabel { font-size:16px; line-height:1.2; margin:0 0 2px; }
+.hint-comparison .hint-graph .graph { width:100%; height:auto; max-height:min(29vh,275px); }
+.hint-center { display:flex; flex-direction:column; gap:12px; align-self:center; min-width:0; }
+.hint-center .hint-large { padding:14px 14px; margin:0; font-size:clamp(15px,1.55vw,19px); line-height:1.45; overflow-wrap:break-word; }
+.hint-center .hint-large h3 { font-size:clamp(21px,2.1vw,27px); margin-bottom:8px; }
+.hint-center .rule { margin:0; padding:12px 0 0; font-size:clamp(14px,1.4vw,17px); line-height:1.4; }
+.hint-center .rule p { margin:0 0 8px; }
+.hint-center .rule p:first-child strong { font-size:clamp(16px,1.6vw,20px); line-height:1.3; }
+.hint-center .actions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:12px 0 0; }
+.hint-center .btn { width:100%; min-height:46px; font-size:clamp(14px,1.35vw,17px); padding:9px 8px; white-space:normal; overflow-wrap:break-word; }
+main:has(.hint-comparison) { padding-top:18px; padding-bottom:16px; }
+main:has(.hint-comparison) > .task { margin:10px 0 14px; font-size:18px; }
+main:has(.hint-comparison) > .bottom { margin-top:12px; padding-top:4px; }
+@media (min-width:621px) and (max-width:959px) {
+  main:has(.hint-comparison) { padding-left:12px; padding-right:12px; }
+}
+/* Auf sehr kleinen Telefonen lieber seitlich scrollen als die drei Spalten
+   untereinander anzuordnen. Auf iPads passt alles ohne seitliches Scrollen. */
+@media (max-width:620px) {
+  .hint-comparison { grid-template-columns:repeat(3,minmax(180px,1fr)); gap:8px; overflow-x:auto; align-items:start; padding-bottom:6px; }
+  .hint-center { align-self:center; }
+  .hint-comparison .hint-graph .graph { max-height:230px; }
+  .hint-center .hint-large { padding:10px; }
+}
 </style>
 </head>
 <body>
@@ -295,7 +358,7 @@ function reviewData(source,chosen,b,focus='value',tangent=null,reverse=false){
  return {x,zeros:!reverse&&nearZero(q)&&!nearZero(a)?[x]:[],message,sourceTangent:!reverse&&x!==null,choiceTangent:!!reverse&&x!==null};
 }
 function reviewMarkup(c,info,g){if(!info)return '';const {X,Y,T,B}=g;let out='';for(const z of info.zeros||[])out+=`<circle class="review-zero" cx="${X(z)}" cy="${Y(0)}" r="5" fill="#b52d36" stroke="white" stroke-width="1.2"/>`;if(info.x!==null&&info.x!==undefined){const x=info.x,y=value(c,x);out+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${B}" stroke="#ad650b" stroke-width="1.6" stroke-dasharray="5 4"/><circle class="review-point" cx="${X(x)}" cy="${Y(y)}" r="6" fill="none" stroke="#ad650b" stroke-width="2.4"/>`;}return out;}
-function reviewPanel(info){return `<section class="review-feedback" role="status" aria-live="polite"><p class="feedback">Noch nicht richtig.</p><p class="review-question">${info.message}</p><p class="legend-note">${info.zeros.length?'Roter Punkt: Schnitt- oder Berührpunkt des gewählten Graphen mit der x-Achse. ':''}${info.x!==null?'Orange Markierung: Vergleiche beide Graphen an dieser x-Stelle.':''}</p><div class="actions"><button class="btn primary" data-action="retry">Neue Auswahl treffen</button></div></section>`;}
+function reviewPanel(info){return `<section class="review-feedback" role="status" aria-live="polite"><p class="feedback">Noch nicht richtig.</p><p class="review-question">${info.message}</p><div class="actions"><button class="btn primary" data-action="retry">Neue Auswahl treffen</button></div></section>`;}
 function insideLabel(text,color,g){
  return text?`<text x="${g.L+14}" y="${g.T+18}" fill="${color}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">${text}</text>`:'';
 }
@@ -304,11 +367,11 @@ function graph(c,b,source=false,draw=false,tangent=null,mark=false,review=null,l
  const g=geometry(b),{xmin,xmax,lo,hi,W,H,L,R,T,B,X,Y}=g,id='plot'+(++serial),lineColor=source?'#245a83':'#333';
  let grid='',labels='';
  for(let x=xmin;x<=xmax;x++){grid+=`<path d="M${X(x)} ${T}V${B}"/>`;if(x!==0)labels+=`<text x="${X(x)}" y="${Y(0)+12}" text-anchor="middle">${num(x)}</text>`;}
- for(let y=lo;y<=hi;y++){grid+=`<path d="M${L} ${Y(y)}H${R}"/>`;if(y!==0&&y%2===0)labels+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" text-anchor="end">${num(y)}</text>`;}
+ for(let y=lo;y<=hi;y++){grid+=`<path d="M${L} ${Y(y)}H${R}"/>`;if(y!==0)labels+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" text-anchor="end">${num(y)}</text>`;}
  let d='';for(let i=0;c.length&&i<=900;i++){const x=xmin+(xmax-xmin)*i/900;d+=(i?'L':'M')+X(x).toFixed(3)+' '+Y(value(c,x)).toFixed(3)+' ';}
  const reviewTangent=review&&review.x!==null&&((source&&review.sourceTangent)||(!source&&review.choiceTangent))?`<g class="exact-tangent">${tangentMarkup(c,review.x,g)}</g>`:'';
  const activeTangent=(draw||(source&&tangent!==null))?`<g class="exact-tangent">${tangentMarkup(c,tangent,g)}</g>`:'';
- return `<svg class="graph${draw?' draw-enabled':''}" viewBox="0 0 ${W} ${H}" ${draw?'tabindex="0" role="group" aria-label="Funktionsgraph. Zeichne eine Tangente mit Maus oder Finger. Alternativ Pfeiltasten verwenden."':`role="img" aria-label="${source?'Gegebener Graph':'Auswahlgraph'}"`}><defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs><g stroke="#d8d8d8" stroke-width=".75" fill="none">${grid}</g><g stroke="#555" stroke-width="1.15" fill="none"><path d="M${L-4} ${Y(0)}H${R+8}m-5 -3 5 3 -5 3 M${X(0)} ${B+5}V${T-6}m-3 5 3 -5 3 5"/></g><g font-family="Arial,sans-serif" font-size="10" fill="#444" stroke="#fff" stroke-width="2.5" paint-order="stroke">${labels}<text x="${X(0)-5}" y="${Y(0)-5}" text-anchor="end">0</text><text x="${R+9}" y="${Y(0)+12}" font-style="normal">x</text><text x="${X(0)+7}" y="${T-2}" font-style="normal">y</text></g><g clip-path="url(#${id})"><path d="${d}" stroke="${lineColor}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${insideLabel(label,lineColor,g)}${reviewTangent||activeTangent}${draw?`<polyline class="ink" points="" stroke="#c32b35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`:''}${mark?`<g class="x-marker">${markerMarkup(c,tangent,g)}</g>`:''}${reviewMarkup(c,review,g)}</g></svg>`;
+ return `<svg class="graph${draw?' draw-enabled':''}" viewBox="0 0 ${W} ${H}" ${draw?'tabindex="0" role="group" aria-label="Funktionsgraph. Zeichne eine Tangente mit dem Finger. Alternativ Pfeiltasten verwenden."':`role="img" aria-label="${source?'Gegebener Graph':'Auswahlgraph'}"`}><defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs><g stroke="#d8d8d8" stroke-width=".75" fill="none">${grid}</g><g stroke="#555" stroke-width="1.15" fill="none"><path d="M${L-4} ${Y(0)}H${R+8}m-5 -3 5 3 -5 3 M${X(0)} ${B+5}V${T-6}m-3 5 3 -5 3 5"/></g><g font-family="Arial,sans-serif" font-size="10" fill="#444" stroke="#fff" stroke-width="2.5" paint-order="stroke">${labels}<text x="${X(0)-5}" y="${Y(0)-5}" text-anchor="end">0</text><text x="${R+9}" y="${Y(0)+12}" font-style="normal">x</text><text x="${X(0)+7}" y="${T-2}" font-style="normal">y</text></g><g clip-path="url(#${id})"><path d="${d}" stroke="${lineColor}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${insideLabel(label,lineColor,g)}${reviewTangent||activeTangent}${draw?`<polyline class="ink" points="" stroke="#c32b35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`:''}${mark?`<g class="x-marker">${markerMarkup(c,tangent,g)}</g>`:''}${reviewMarkup(c,review,g)}</g></svg>`;
 }
 // Suche den Kontaktpunkt, dessen exakte Tangente am besten zum Freihandstrich passt.
 // Die orthogonale Entfernung zur Tangente und die Nähe des Berührpunkts zur
@@ -352,27 +415,87 @@ function installDrawing(e,t){
  svg.addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight','Enter',' '].includes(ev.key))return;ev.preventDefault();let x=t.tangent??0;if(ev.key==='ArrowLeft')x-=.25;if(ev.key==='ArrowRight')x+=.25;x=Math.max(b.xmin,Math.min(b.xmax,x));if(value(e.f,x)>=b.lo&&value(e.f,x)<=b.hi)show(x);});
  clear.addEventListener('click',()=>{show(null);status.textContent='';});
 }
+const prepBounds={xmin:-5,xmax:5,lo:-5,hi:5};
+// Asymmetrische Funktion vierten Grades mit drei stationären Stellen.
+const prepTask={f:[2.5,.3,-.55,0,.02],b:prepBounds,db:prepBounds};
+const prepDerivative=derivative(prepTask.f);
+const prepStateFresh=()=>({samples:[],tangent:null,revealed:false,target:15});
+function appendToSvg(markup,extra){return markup.replace(/<\/g><\/svg>$/,extra+'</g></svg>');}
+const prepXColor='#c32b35',prepSlopeColor='#2f8f46';
+const approxNum=v=>displayNum(Math.round(v*100)/100);
+function prepSlopeMarkup(c,x,g){
+ if(x===null||x===undefined)return '';
+ const m=value(derivative(c),x);
+ return `<text class="prep-slope" x="${g.R-5}" y="${g.T+18}" text-anchor="end" fill="${prepSlopeColor}" font-family="Arial,sans-serif" font-size="13.5" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">Steigung: ${approxNum(m)}</text>`;
+}
+function prepProjection(x,y,g,right=false){
+ const {X,Y}=g,px=X(x),py=Y(y),ax=X(0),ay=Y(0);
+ const pointColor=right?prepSlopeColor:prepXColor;
+ return `<g class="prep-projection" pointer-events="none"><line class="prep-x-guide" x1="${px}" x2="${px}" y1="${ay}" y2="${py}" stroke="${prepXColor}" stroke-width="1.7" stroke-dasharray="4 3"/><circle cx="${px}" cy="${ay}" r="3" fill="${prepXColor}" stroke="white" stroke-width=".7"/>${right?`<line class="prep-y-guide" x1="${px}" x2="${ax}" y1="${py}" y2="${py}" stroke="${prepSlopeColor}" stroke-width="1.7" stroke-dasharray="4 3"/><circle cx="${ax}" cy="${py}" r="3" fill="${prepSlopeColor}" stroke="white" stroke-width=".7"/><text class="prep-axis-value prep-y-value" x="${ax-5}" y="${py+3.5}" text-anchor="end" fill="${prepSlopeColor}">${approxNum(y)}</text>`:''}<circle class="prep-contact" cx="${px}" cy="${py}" r="4.7" fill="${pointColor}" stroke="white" stroke-width="1"/></g>`;
+}
+function prepLeftGraph(){
+ const base=graph(prepTask.f,prepTask.b,true,!prep.revealed&&prep.samples.length<prep.target,prep.tangent,false,null,'Graph von f');
+ const g=geometry(prepTask.b),x=prep.tangent;
+ return x===null?base:base.replace('</svg>',prepSlopeMarkup(prepTask.f,x,g)+prepProjection(x,value(prepTask.f,x),g)+'</svg>');
+}
+function prepRightGraph(){
+ const b=prepTask.db,g=geometry(b),{xmin,xmax,lo,hi,W,H,L,R,T,B,X,Y}=g,id='prep'+(++serial);
+ let grid='',labels='';
+ for(let x=xmin;x<=xmax;x++){grid+=`<path d="M${X(x)} ${T}V${B}"/>`;if(x!==0)labels+=`<text x="${X(x)}" y="${Y(0)+12}" text-anchor="middle">${num(x)}</text>`;}
+ for(let y=lo;y<=hi;y++){grid+=`<path d="M${L} ${Y(y)}H${R}"/>`;if(y!==0)labels+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" text-anchor="end">${num(y)}</text>`;}
+ let d='';for(let i=0;i<=900;i++){const x=xmin+(xmax-xmin)*i/900;d+=(i?'L':'M')+X(x).toFixed(3)+' '+Y(value(prepDerivative,x)).toFixed(3)+' ';}
+ const active=prep.tangent===null?null:prep.samples.slice().reverse().find(p=>Math.abs(p.x-prep.tangent)<1e-8);
+ const pts=prep.samples.map(p=>`<circle class="prep-sample" cx="${X(p.x)}" cy="${Y(p.m)}" r="3.8" fill="${prepSlopeColor}" fill-opacity=".76" stroke="white" stroke-width=".9"/>`).join('');
+ return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Koordinatensystem mit den gesammelten Punkten der Ableitungsfunktion"><defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs><g stroke="#d8d8d8" stroke-width=".75" fill="none">${grid}</g><g stroke="#555" stroke-width="1.15" fill="none"><path d="M${L-4} ${Y(0)}H${R+8}m-5 -3 5 3 -5 3 M${X(0)} ${B+5}V${T-6}m-3 5 3 -5 3 5"/></g><g font-family="Arial,sans-serif" font-size="10" fill="#444" stroke="#fff" stroke-width="2.5" paint-order="stroke">${labels}<text x="${X(0)-5}" y="${Y(0)-5}" text-anchor="end">0</text><text x="${R+9}" y="${Y(0)+12}">x</text><text x="${X(0)+7}" y="${T-2}">y</text></g><g clip-path="url(#${id})">${prep.revealed?`<path class="curve-reveal" d="${d}" stroke="${prepSlopeColor}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}${pts}</g>${active?prepProjection(active.x,active.m,g,true):''}${prep.revealed?insideLabel('Graph von f′', prepSlopeColor, g):''}</svg>`;
+}
+function renderPrepPage(){
+ const needed=Math.max(0,prep.target-prep.samples.length),ask=!prep.revealed&&prep.samples.length>=prep.target;
+ app.innerHTML=`<div class="stagehead"><h2>Seite 0</h2><span class="counter">0 / 4</span></div>
+ <p class="prep-instruction"><strong>Zeichne links mit dem Finger Tangenten an den Graphen von f ein.</strong> Die Steigung wird angezeigt. Rechts wird automatisch an derselben x-Stelle der zugehörige Punkt mit der Tangentensteigung als y-Wert eingetragen. Verteile deine Tangenten über den gesamten Graphen.</p>
+ <div class="page-zero-grid"><section class="source" id="prep-left"><p class="graphlabel">Graph der Funktion f</p><div class="graphbox">${!prep.samples.length&&!prep.revealed?'<div class="gesture-hand" aria-hidden="true">✍️</div>':''}${prepLeftGraph()}</div></section><section class="source" id="prep-right"><p class="graphlabel">Graph der Ableitungsfunktion f′</p>${prepRightGraph()}</section></div>
+ <div class="drawing-tools"><button class="btn" data-action="prep-clear" ${prep.tangent===null||ask||prep.revealed?'disabled':''}>Aktuelle Tangente löschen</button></div><p class="drawing-status" role="status" aria-live="polite"></p>
+ <section class="rule prep-panel">${prep.revealed?`<p class="prep-progress">Der Graph von f′ wird eingeblendet.</p><p class="prep-transition">Wir wollen uns nun erarbeiten, wie man den Graphen von f′ erhält, ohne jeden Punkt einzeln untersuchen zu müssen.</p><div class="actions"><button class="btn primary" data-action="next">Weiter zu Seite 1</button></div>`:`<p class="prep-progress">${prep.samples.length} von ${prep.target} Tangenten eingezeichnet</p>${needed?`<p>Zeichne noch ${needed} weitere Tangenten ein.</p>`:''}`}</section><div class="bottom"><button class="smalllink" data-action="back">Zur Startseite</button></div>
+ ${ask?`<dialog class="prep-dialog" aria-labelledby="prep-question"><h2 id="prep-question">Prinzip verstanden?</h2><p>Hast du verstanden, wie der Graph der Ableitungsfunktion f′ aus den Tangentensteigungen entsteht?</p><div class="actions"><button class="btn primary" data-action="prep-yes" autofocus>Ja</button><button class="btn" data-action="prep-no">Nein</button></div></dialog>`:''}`;
+ if(ask){const dialog=app.querySelector('.prep-dialog');dialog.addEventListener('cancel',ev=>ev.preventDefault());dialog.showModal();}
+ else if(!prep.revealed)installPrepDrawing();
+}
+function installPrepDrawing(){
+ const svg=app.querySelector('#prep-left .draw-enabled'); if(!svg||(!prep.revealed&&prep.samples.length>=prep.target))return;
+ const b=prepTask.b,g=geometry(b),ink=svg.querySelector('.ink'),exact=svg.querySelector('.exact-tangent'),status=app.querySelector('.drawing-status'),clear=app.querySelector('[data-action="prep-clear"]');
+ let active=null,pts=[];
+ const pos=ev=>{const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
+ const add=p=>{const last=pts[pts.length-1];if(!last||Math.hypot(p.x-last.x,p.y-last.y)>=.7)pts.push(p);ink.setAttribute('points',pts.map(q=>q.x.toFixed(2)+','+q.y.toFixed(2)).join(' '));};
+ const stop=()=>{active=null;pts=[];ink.setAttribute('points','');};
+ svg.addEventListener('pointerdown',ev=>{if(active!==null||ev.button!==0)return;const p=pos(ev);if(p.x<g.L||p.x>g.R||p.y<g.T||p.y>g.B)return;ev.preventDefault();active=ev.pointerId;pts=[];status.textContent='';svg.setPointerCapture(ev.pointerId);add(p);});
+ svg.addEventListener('pointermove',ev=>{if(ev.pointerId!==active)return;ev.preventDefault();add(pos(ev));});
+ svg.addEventListener('pointerup',ev=>{if(ev.pointerId!==active)return;ev.preventDefault();add(pos(ev));const samples=pts.filter((_,i)=>i%Math.max(1,Math.floor(pts.length/80))===0||i===pts.length-1).map(p=>({x:b.xmin+(p.x-g.L)/g.U,y:b.lo+(g.B-p.y)/g.U}));const x=chooseContact(prepTask.f,b,samples);stop();if(x===null){status.textContent='Zeichne den Strich etwas näher am Graphen.';return;}prep.tangent=x;prep.samples.push({x,m:value(prepDerivative,x)});render();});
+ svg.addEventListener('pointercancel',stop);svg.addEventListener('lostpointercapture',stop);
+ svg.addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight','Enter',' '].includes(ev.key))return;ev.preventDefault();let x=prep.tangent??0;if(ev.key==='ArrowLeft')x-=.25;if(ev.key==='ArrowRight')x+=.25;x=Math.max(b.xmin,Math.min(b.xmax,x));if(value(prepTask.f,x)>=b.lo&&value(prepTask.f,x)<=b.hi){prep.tangent=x;if(ev.key==='Enter'||ev.key===' ')prep.samples.push({x,m:value(prepDerivative,x)});render();app.querySelector('#prep-left .draw-enabled')?.focus({preventScroll:true});}});
+}
 const fresh=()=>stations.map(()=>({attempts:[0,1].map(()=>({selected:null,solved:false,wrong:null,tangent:null})),extra:false,hint:false,done:false,view:0}));
-let state=fresh(),page=-1;const app=document.getElementById('app');
+let state=fresh(),prep=prepStateFresh(),page=-1;const app=document.getElementById('app');
+const mainFinishPage=stations.length+1;
 function renderHintComparison(s,a){
- const hint=page===3?'Betrachte die eingezeichneten Tangenten. Bestimme ihre Steigungen anhand der quadratischen Kästchen und vergleiche sie mit den y-Werten von f′ an den jeweils rot markierten x-Stellen.':s.hint;
- app.innerHTML=`<div class="stagehead"><h2>Seite ${page+1}</h2><span class="counter">${page+1} / 4 · Tipp</span></div><p class="task">Vergleiche die beiden bereits gelösten Beispiele. Was haben sie gemeinsam?</p><section class="hint-comparison" aria-label="Beide gelösten Beispiele">${s.examples.map((e,i)=>{const x=page===3?(a.attempts[i].tangent??0):null;return `<section class="hint-pair"><h3>${i===0?'Erstes Beispiel':'Zusatzbeispiel'}</h3><div class="hint-pair-grid"><div class="hint-graph"><p class="graphlabel">f</p>${graph(e.f,bounds(e),true,false,x,false,null,'Graph von f')}</div><div class="hint-graph"><p class="graphlabel">f′</p>${graph(e.options[e.correct],bounds(e),false,false,x,page===3,null,'Graph von f′')}</div></div></section>`;}).join('')}<section class="hint-large" id="hint" aria-label="Tipp"><h3>Tipp</h3><p>${hint}</p></section><section class="rule" id="rule"><p><strong>Kannst du Regel ${page+1} jetzt formulieren?</strong></p><p>${s.rule} Notiere deine Regel im Heft.</p><div class="actions"><button class="btn primary" data-action="next">Regel notiert – ${page===3?'abschließen':'weiter'}</button><button class="btn" data-action="hint-close">Zurück zum Beispiel</button></div></section></section><div class="bottom"><button class="smalllink" data-action="back">${page===0?'Zur Startseite':'Vorherige Seite'}</button></div>`;
+ const hint=page===4?'Betrachte die eingezeichneten Tangenten. Bestimme ihre Steigungen anhand der quadratischen Kästchen und vergleiche sie mit den y-Werten von f′ an den jeweils rot markierten x-Stellen.':s.hint;
+ const xA=page===4?(a.attempts[0].tangent??0):null, xB=page===4?(a.attempts[1].tangent??0):null;
+ app.innerHTML=`<div class="stagehead"><h2>Seite ${page}</h2><span class="counter">${page} / 4 · Tipp</span></div><p class="task">Vergleiche die beiden bereits gelösten Beispiele. Was haben sie gemeinsam?</p><section class="hint-comparison" aria-label="Beide gelösten Beispiele"><section class="hint-pair"><h3>Erstes Beispiel</h3><div class="hint-pair-grid"><div class="hint-graph"><p class="graphlabel">f</p>${graph(s.examples[0].f,bounds(s.examples[0]),true,false,xA,false,null,'Graph von f')}</div><div class="hint-graph"><p class="graphlabel">f′</p>${graph(s.examples[0].options[s.examples[0].correct],bounds(s.examples[0]),false,false,xA,page===4,null,'Graph von f′')}</div></div></section><section class="hint-center"><section class="hint-large" id="hint" aria-label="Tipp"><h3>Tipp</h3><p>${hint}</p></section><section class="rule" id="rule"><p><strong>Kannst du Regel ${page} jetzt formulieren?</strong></p><p>${s.rule} Notiere deine Regel im Heft.</p><div class="actions"><button class="btn primary" data-action="next">Regel notiert – ${page===4?'abschließen':'weiter'}</button><button class="btn" data-action="hint-close">Zurück zum Beispiel</button></div></section></section><section class="hint-pair"><h3>Zusatzbeispiel</h3><div class="hint-pair-grid"><div class="hint-graph"><p class="graphlabel">f</p>${graph(s.examples[1].f,bounds(s.examples[1]),true,false,xB,false,null,'Graph von f')}</div><div class="hint-graph"><p class="graphlabel">f′</p>${graph(s.examples[1].options[s.examples[1].correct],bounds(s.examples[1]),false,false,xB,page===4,null,'Graph von f′')}</div></div></section></section><div class="bottom"><button class="smalllink" data-action="back">Vorherige Seite</button></div>`;
 }
 function render(scroll=false){
- if(page===-1){app.innerHTML=`<section class="intro"><h2>Entdecke die Regeln des grafischen Ableitens.</h2><p>Wähle zu jedem Graphen von <span class="math">f</span> den passenden Graphen von <span class="math">f′</span>. Überprüfe deine Auswahl und formuliere anschließend eine Regel in deinem Heft.</p><p>Wenn du noch keine Regel findest, kannst du ein weiteres Beispiel bearbeiten und danach einen Tipp erhalten.</p><div class="actions"><button class="btn primary" data-action="start">Beginnen</button></div></section>`;}
- else if(page===stations.length){app.innerHTML=`<section class="finish"><h2>Fertig!</h2><p>Du hast alle vier Seiten bearbeitet. Vergleiche deine vier Regeln mit einer Partnerin oder einem Partner.</p><div class="actions"><button class="btn primary" data-action="bonus-start">Aufgaben für Schnelle</button><button class="btn" data-action="back">Zurück</button><button class="btn" data-action="reset">Neu starten</button></div></section>`;}
- else if(page>stations.length){renderBonus();}
- else{const s=stations[page],a=state[page],j=a.view,e=s.examples[j],t=a.attempts[j],ready=a.attempts[0].solved&&(!a.extra||a.attempts[1].solved),review=t.wrong===null?null:reviewData(e.f,e.options[t.wrong],bounds(e),['zero','positive','negative','value'][page],t.tangent);
+ if(page===-1){app.innerHTML=`<section class="intro"><h2>Entdecke die Regeln des grafischen Ableitens.</h2><p>Wähle zu jedem Graphen von <span class="math">f</span> den passenden Graphen von <span class="math">f′</span>. Überprüfe deine Auswahl und formuliere anschließend eine Regel in deinem Heft.</p><p>Zu Beginn arbeitest du auf Seite 0 erst einmal selbst am Entstehen eines Graphen der Ableitungsfunktion.</p><div class="actions"><button class="btn primary" data-action="start">Beginnen</button></div></section>`;}
+ else if(page===0){renderPrepPage();}
+ else if(page===mainFinishPage){app.innerHTML=`<section class="finish"><h2>Fertig!</h2><p>Du hast alle vier Seiten bearbeitet. Vergleiche deine vier Regeln mit einer Partnerin oder einem Partner.</p><div class="actions"><button class="btn primary" data-action="bonus-start">Aufgaben für Schnelle</button><button class="btn" data-action="back">Zurück</button><button class="btn" data-action="reset">Neu starten</button></div></section>`;}
+ else if(page>mainFinishPage){renderBonus();}
+ else{const idx=page-1,s=stations[idx],a=state[idx],j=a.view,e=s.examples[j],t=a.attempts[j],ready=a.attempts[0].solved&&(!a.extra||a.attempts[1].solved),review=t.wrong===null?null:reviewData(e.f,e.options[t.wrong],bounds(e),['zero','positive','negative','value'][idx],t.tangent);
  if(a.hint&&ready){renderHintComparison(s,a);if(scroll)window.scrollTo(0,0);return;}
- app.innerHTML=`<div class="stagehead"><h2>Seite ${page+1}</h2><span class="counter">${page+1} / 4${j===1?' · Zusatzbeispiel':''}</span></div><p class="task">Welcher der vier Graphen ist der Graph der Ableitungsfunktion f′?</p>${page<3?`<p class="focus-instruction">Achte dabei vor allem auf die Stellen, an denen der Graph von f <strong>${['die Steigung null','eine positive Steigung','eine negative Steigung'][page]}</strong> hat.</p>`:''}<div class="review-layout ${review?'is-review':t.solved?'is-success':''}"><div class="source ${page===3?'tangent-source':''}"><p class="graphlabel">f</p>${page===3?'<div class="tangent-instruction"><strong>Tangente einzeichnen</strong><p>Zeichne direkt im Koordinatensystem mit dem Finger, Apple Pencil oder der Maus einen Strich entlang der gewünschten Tangente. Beim Loslassen wird daraus eine exakte Tangente. Die zugehörige Stelle und die Punkte der vier Auswahlgraphen werden rot markiert.</p></div>':''}${page===3?`<div class="graphbox"><div class="gesture-hand" aria-hidden="true">✍️</div>${graph(e.f,bounds(e),true,page===3,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,'Graph von f')}</div>`:graph(e.f,bounds(e),true,page===3,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,'Graph von f')}${page===3?`<div class="drawing-tools"><button class="btn" data-action="clear-tangent" ${t.tangent===null?'disabled':''}>Tangente löschen</button></div><p class="drawing-status" role="status" aria-live="polite"></p>`:''}</div><fieldset><legend class="sr-only">Graph der Ableitungsfunktion f′ auswählen</legend><div class="choices">${e.options.map((c,i)=>`<label class="choice ${t.solved&&i===e.correct?'correct':''} ${!t.solved&&t.wrong===i?'incorrect':''}"><input type="radio" name="choice" value="${i}" ${t.selected===i?'checked':''} ${t.solved||review?'disabled':''} aria-label="Graph ${'ABCD'[i]}"><span class="letter">${'ABCD'[i]}</span>${graph(c,bounds(e),false,false,t.tangent,page===3,review&&t.wrong===i?{...review,sourceTangent:false}:null,t.solved&&i===e.correct?'Graph von f′':'')}</label>`).join('')}</div></fieldset></div>${review?reviewPanel(review):`<div class="actions">${!t.solved?`<button class="btn primary" data-action="check" ${t.selected===null?'disabled':''}>Auswahl überprüfen</button>`:''}<p class="feedback ${t.solved?'ok':t.wrong!==null?'no':''}" role="status" aria-live="polite">${t.solved?'Richtig.':t.wrong!==null?'Noch nicht richtig. Vergleiche die Graphen erneut.':''}</p></div>`}
- ${ready?`<section class="rule" id="rule"><p><strong>Kannst du Regel ${page+1} schon formulieren?</strong></p><p>${s.rule} Notiere deine Regel im Heft.</p><div class="actions"><button class="btn primary" data-action="next">Regel notiert – ${page===3?'abschließen':'weiter'}</button>${!a.extra?'<button class="btn" data-action="extra">Ich brauche ein weiteres Beispiel</button>':!a.hint?'<button class="btn" data-action="hint">Ich brauche noch einen Tipp</button>':''}</div></section>`:''}
- <div class="bottom">${a.extra?`<button class="smalllink" data-action="switch">${j===1?'Erstes Beispiel ansehen':'Zum Zusatzbeispiel'}</button>`:''}<button class="smalllink" data-action="back">${page===0?'Zur Startseite':'Vorherige Seite'}</button></div>`;
- if(page===3)installDrawing(e,t);
+ app.innerHTML=`<div class="stagehead"><h2>Seite ${page}</h2><span class="counter">${page} / 4${j===1?' · Zusatzbeispiel':''}</span></div><p class="task">Welcher der vier Graphen ist der Graph der Ableitungsfunktion f′?</p>${idx<3?`<p class="focus-instruction">Achte dabei vor allem auf die Stellen, an denen der Graph von f <strong>${['die Steigung null','eine positive Steigung','eine negative Steigung'][idx]}</strong> hat.</p>`:''}<div class="review-layout ${review?'is-review':t.solved?'is-success':''}"><div class="source ${idx===3?'tangent-source':''}"><p class="graphlabel">f</p>${idx===3?'<div class="tangent-instruction"><strong>Tangente einzeichnen</strong><p>Zeichne direkt im Koordinatensystem mit dem Finger einen Strich entlang der gewünschten Tangente. Beim Loslassen wird daraus eine exakte Tangente. Die zugehörige Stelle und die Punkte der vier Auswahlgraphen werden rot markiert.</p></div>':''}${idx===3?`<div class="graphbox"><div class="gesture-hand" aria-hidden="true">✍️</div>${graph(e.f,bounds(e),true,true,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,'Graph von f')}</div>`:graph(e.f,bounds(e),true,false,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,'Graph von f')}${idx===3?`<div class="drawing-tools"><button class="btn" data-action="clear-tangent" ${t.tangent===null?'disabled':''}>Tangente löschen</button></div><p class="drawing-status" role="status" aria-live="polite"></p>`:''}</div><fieldset><legend class="sr-only">Graph der Ableitungsfunktion f′ auswählen</legend><div class="choices">${e.options.map((c,i)=>`<label class="choice ${t.solved&&i===e.correct?'correct':''} ${!t.solved&&t.wrong===i?'incorrect':''}"><input type="radio" name="choice" value="${i}" ${t.selected===i?'checked':''} ${t.solved||review?'disabled':''} aria-label="Graph ${'ABCD'[i]}"><span class="letter">${'ABCD'[i]}</span>${graph(c,bounds(e),false,false,t.tangent,idx===3,review&&t.wrong===i?{...review,sourceTangent:false}:null,t.solved&&i===e.correct?'Graph von f′':'')}</label>`).join('')}</div></fieldset></div>${review?reviewPanel(review):`<div class="actions">${!t.solved?`<button class="btn primary" data-action="check" ${t.selected===null?'disabled':''}>Auswahl überprüfen</button>`:''}<p class="feedback ${t.solved?'ok':t.wrong!==null?'no':''}" role="status" aria-live="polite">${t.solved?'Richtig.':t.wrong!==null?'Noch nicht richtig. Vergleiche die Graphen erneut.':''}</p></div>`}
+ ${ready?`<section class="rule" id="rule"><p><strong>Kannst du Regel ${page} schon formulieren?</strong></p><p>${s.rule} Notiere deine Regel im Heft.</p><div class="actions"><button class="btn primary" data-action="next">Regel notiert – ${page===4?'abschließen':'weiter'}</button>${!a.extra?'<button class="btn" data-action="extra">Ich brauche ein weiteres Beispiel</button>':!a.hint?'<button class="btn" data-action="hint">Ich brauche noch einen Tipp</button>':''}</div></section>`:''}
+ <div class="bottom">${a.extra?`<button class="smalllink" data-action="switch">${j===1?'Erstes Beispiel ansehen':'Zum Zusatzbeispiel'}</button>`:''}<button class="smalllink" data-action="back">Vorherige Seite</button></div>`;
+ if(idx===3)installDrawing(e,t);
  }
  if(scroll)window.scrollTo(0,0);
 }
-app.addEventListener('change',ev=>{if(ev.target.name==='bonus-choice'&&page>=bonusStart&&page<bonusEnd){const t=bonus.choices[page-bonusStart];if(t.solved)return;t.selected=Number(ev.target.value);t.wrong=null;app.querySelectorAll('.incorrect').forEach(el=>el.classList.remove('incorrect'));const fb=app.querySelector('.feedback');fb.textContent='';fb.className='feedback';app.querySelector('[data-action="bonus-check"]').disabled=false;return;}if(ev.target.name!=='choice'||page<0||page>=stations.length)return;const a=state[page],t=a.attempts[a.view];if(t.solved)return;t.selected=Number(ev.target.value);t.wrong=null;app.querySelectorAll('.incorrect').forEach(el=>el.classList.remove('incorrect'));const fb=app.querySelector('.feedback');fb.textContent='';fb.className='feedback';app.querySelector('[data-action="check"]').disabled=false;});
-app.addEventListener('click',ev=>{const b=ev.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;if(action==='bonus-start'){page=bonusStart;render(true);return;}if(action==='start'){page=0;render(true);return;}if(action==='back'){page=Math.max(-1,page-1);render(true);return;}if(action==='reset'){if(confirm('Lernpfad neu starten?')){state=fresh();bonus=newBonus();page=-1;render(true);}return;}if(page>=bonusStart){bonusAction(action,b);return;}if(page<0||page>=stations.length)return;const a=state[page],t=a.attempts[a.view],e=stations[page].examples[a.view];
+app.addEventListener('change',ev=>{if(ev.target.name==='bonus-choice'&&page>=bonusStart&&page<bonusEnd){const t=bonus.choices[page-bonusStart];if(t.solved)return;t.selected=Number(ev.target.value);t.wrong=null;app.querySelectorAll('.incorrect').forEach(el=>el.classList.remove('incorrect'));const fb=app.querySelector('.feedback');fb.textContent='';fb.className='feedback';app.querySelector('[data-action="bonus-check"]').disabled=false;return;}if(ev.target.name!=='choice'||page<1||page>stations.length)return;const a=state[page-1],t=a.attempts[a.view];if(t.solved)return;t.selected=Number(ev.target.value);t.wrong=null;app.querySelectorAll('.incorrect').forEach(el=>el.classList.remove('incorrect'));const fb=app.querySelector('.feedback');fb.textContent='';fb.className='feedback';app.querySelector('[data-action="check"]').disabled=false;});
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;if(action==='bonus-start'){page=bonusStart;render(true);return;}if(action==='start'){page=0;render(true);return;}if(action==='back'){page=Math.max(-1,page-1);render(true);return;}if(action==='reset'){if(confirm('Lernpfad neu starten?')){state=fresh();prep=prepStateFresh();bonus=newBonus();page=-1;render(true);}return;}if(page===0){if(action==='prep-yes'&&prep.samples.length>=prep.target){app.querySelector('.prep-dialog')?.close();prep.revealed=true;render();}else if(action==='prep-no'&&prep.samples.length>=prep.target){app.querySelector('.prep-dialog')?.close();prep.target+=10;render();}else if(action==='prep-clear'&&prep.tangent!==null){prep.tangent=null;render();}else if(action==='next'&&prep.revealed){page=1;render(true);}return;}if(page>=bonusStart){bonusAction(action,b);return;}if(page<1||page>stations.length)return;const a=state[page-1],t=a.attempts[a.view],e=stations[page-1].examples[a.view];
  if(action==='check'&&!t.solved&&t.selected!==null){if(t.selected===e.correct){t.solved=true;t.wrong=null;}else t.wrong=t.selected;render();if(t.solved)window.scrollTo(0,0);else if(!t.solved)app.querySelector('[data-action="retry"]').focus({preventScroll:true});}
  else if(action==='retry'&&t.wrong!==null){t.wrong=null;t.selected=null;render();app.querySelector('input[name="choice"]').focus({preventScroll:true});}
  else if(action==='extra'&&a.attempts[0].solved&&!a.extra){a.extra=true;a.view=1;render(true);}
@@ -381,7 +504,7 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-action]');if(
  else if(action==='hint-close'){a.hint=false;render(true);}
  else if(action==='next'&&a.attempts[0].solved&&(!a.extra||a.attempts[1].solved)){a.done=true;page++;render(true);}
 });
-// Freiwilliger Zusatzbereich: eigener Fortschritt, die vier Seiten bleiben erhalten.
+// Freiwilliger Zusatzbereich: eigener Fortschritt, die fünf Hauptseiten bleiben erhalten.
 const bb=(x,y)=>({xmin:-x,xmax:x,lo:-y,hi:y});
 const bonusTasks={
  0:{title:'Eine anspruchsvollere Funktion',prompt:'Welcher der vier Graphen ist der Graph der Ableitungsfunktion f′? Nutze die vier entdeckten Regeln.',label:'f',source:[0,2,0,-1/6,0,1/320],b:bb(6,8),options:[[2,0,-.5],[-2,0,.5,0,-1/64],[2,0,-.5,0,1/64],[0,2,0,-1/6,0,1/320]],correct:2},
@@ -391,7 +514,7 @@ const bonusTasks={
 };
 const newBonus=()=>({choices:Array.from({length:6},()=>({selected:null,solved:false,wrong:null,formula:'',formulaOK:false,formulaTried:false,tangent:null})),revealed:false});
 let bonus=newBonus();
-const bonusStart=stations.length+1, bonusEnd=bonusStart+6;
+const bonusStart=mainFinishPage+1, bonusEnd=bonusStart+6;
 const drawingBounds=bb(4,7), givenDerivative=[0,1], examplesF=[[-4,0,.5],[-1,0,.5],[2,0,.5]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function bonusHead(i,title){return `<div class="stagehead"><h2>Zusatzaufgabe ${i+1}: ${title}</h2><span class="counter">${i+1} / 6</span></div>`;}
@@ -408,13 +531,13 @@ function renderBonus(){
   app.innerHTML=bonusHead(i,'Entdeckst du eine Regel?')+`<p class="task">Betrachte deine Ergebnisse aus Zusatzaufgabe 4 und 5 in deinem Heft. Erkennst du einen Zusammenhang zwischen den Funktionstermen und den Termen der Ableitungsfunktionen?</p><p>Was vermutest du für die Ableitung von x⁴ und allgemein von x<sup>n</sup>?</p><p><strong>Schreibe deine Vermutung in dein Heft.</strong></p>${bonusNav(true,'Zusatzaufgaben abschließen')}`;return;
  }
  const d=bonusTasks[i],t=bonus.choices[i],ready=t.solved&&(!d.formula||t.formulaOK),review=t.wrong===null?null:reviewData(d.source,d.options[t.wrong],d.b,'value',t.tangent,i===1);
- app.innerHTML=bonusHead(i,d.title)+`<p class="task">${d.prompt}</p><div class="review-layout ${review?'is-review':t.solved?'is-success':''}"><div class="source bonus-source ${d.formula?'tangent-source':''}"><p class="graphlabel">${d.label}</p>${d.formula?'<p class="drawing-note">Zeichne mit Maus oder Finger eine Tangente. Die zugehörige Stelle und die Punkte der Auswahlgraphen werden rot markiert.</p>':''}${d.formula?`<div class="graphbox"><div class="gesture-hand" aria-hidden="true">✍️</div>${graph(d.source,d.b,true,!!d.formula,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,i===1?'Graph von f′':'Graph von f')}</div>`:graph(d.source,d.b,true,!!d.formula,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,i===1?'Graph von f′':'Graph von f')}${d.formula?`<div class="drawing-tools"><button class="btn" data-action="clear-tangent" ${t.tangent===null?'disabled':''}>Tangente löschen</button></div><p class="drawing-status" role="status" aria-live="polite"></p>`:''}</div><fieldset><legend class="sr-only">Passenden Graphen auswählen</legend>${i===1?'<p class="reverse-heading">Gesucht: Graph der Funktion f</p>':''}<div class="choices">${d.options.map((c,k)=>`<label class="choice ${t.solved&&k===d.correct?'correct':''} ${!t.solved&&t.wrong===k?'incorrect':''}"><input type="radio" name="bonus-choice" value="${k}" ${t.selected===k?'checked':''} ${t.solved||review?'disabled':''} aria-label="Graph ${'ABCD'[k]}"><span class="letter">${'ABCD'[k]}</span>${graph(c,d.b,false,false,t.tangent,!!d.formula,review&&t.wrong===k?{...review,sourceTangent:false}:null,t.solved&&k===d.correct?(i===1?'Graph von f':'Graph von f′'):'')}</label>`).join('')}</div></fieldset></div>${review?reviewPanel(review):`<div class="actions">${!t.solved?`<button class="btn primary" data-action="bonus-check" ${t.selected===null?'disabled':''}>Auswahl überprüfen</button>`:''}<p class="feedback ${t.solved?'ok':t.wrong!==null?'no':''}" role="status">${t.solved?'Richtig.':t.wrong!==null?'Noch nicht richtig. Vergleiche die Graphen erneut.':''}</p></div>`}${d.formula&&t.solved?`<section class="rule"><p><strong>Welcher Funktionsterm beschreibt die Ableitungsfunktion f′?</strong></p><p>Schreibe den gesuchten Funktionsterm zuerst in dein Heft. Gib ihn anschließend zur Kontrolle hier ein.</p>${i===4?'<p class="drawing-note">Hinweis: Hochzahlen kannst du mit ^ eingeben, zum Beispiel x^4.</p>':''}<div class="formula-entry"><label for="bonus-formula">f′(x) =</label><input id="bonus-formula" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Funktionsterm" value="${esc(t.formula)}" ${t.formulaOK?'disabled':''}>${!t.formulaOK?'<button class="btn primary" data-action="formula-check">Term überprüfen</button>':''}</div><p class="feedback ${t.formulaOK?'ok':t.formulaTried?'no':''}" role="status">${t.formulaOK?'Richtig!':t.formulaTried?'Noch nicht richtig. Lies den Graphen bei x = 1 und x = 2 ab.':''}</p></section>`:''}${bonusNav(ready)}`;
+ app.innerHTML=bonusHead(i,d.title)+`<p class="task">${d.prompt}</p><div class="review-layout ${review?'is-review':t.solved?'is-success':''}"><div class="source bonus-source ${d.formula?'tangent-source':''}"><p class="graphlabel">${d.label}</p>${d.formula?'<p class="drawing-note">Zeichne mit dem Finger eine Tangente. Die zugehörige Stelle und die Punkte der Auswahlgraphen werden rot markiert.</p>':''}${d.formula?`<div class="graphbox"><div class="gesture-hand" aria-hidden="true">✍️</div>${graph(d.source,d.b,true,!!d.formula,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,i===1?'Graph von f′':'Graph von f')}</div>`:graph(d.source,d.b,true,!!d.formula,t.tangent,false,review?{x:review.x,sourceTangent:review.sourceTangent,choiceTangent:false}:null,i===1?'Graph von f′':'Graph von f')}${d.formula?`<div class="drawing-tools"><button class="btn" data-action="clear-tangent" ${t.tangent===null?'disabled':''}>Tangente löschen</button></div><p class="drawing-status" role="status" aria-live="polite"></p>`:''}</div><fieldset><legend class="sr-only">Passenden Graphen auswählen</legend>${i===1?'<p class="reverse-heading">Gesucht: Graph der Funktion f</p>':''}<div class="choices">${d.options.map((c,k)=>`<label class="choice ${t.solved&&k===d.correct?'correct':''} ${!t.solved&&t.wrong===k?'incorrect':''}"><input type="radio" name="bonus-choice" value="${k}" ${t.selected===k?'checked':''} ${t.solved||review?'disabled':''} aria-label="Graph ${'ABCD'[k]}"><span class="letter">${'ABCD'[k]}</span>${graph(c,d.b,false,false,t.tangent,!!d.formula,review&&t.wrong===k?{...review,sourceTangent:false}:null,t.solved&&k===d.correct?(i===1?'Graph von f':'Graph von f′'):'')}</label>`).join('')}</div></fieldset></div>${review?reviewPanel(review):`<div class="actions">${!t.solved?`<button class="btn primary" data-action="bonus-check" ${t.selected===null?'disabled':''}>Auswahl überprüfen</button>`:''}<p class="feedback ${t.solved?'ok':t.wrong!==null?'no':''}" role="status">${t.solved?'Richtig.':t.wrong!==null?'Noch nicht richtig. Vergleiche die Graphen erneut.':''}</p></div>`}${d.formula&&t.solved?`<section class="rule"><p><strong>Welcher Funktionsterm beschreibt die Ableitungsfunktion f′?</strong></p><p>Schreibe den gesuchten Funktionsterm zuerst in dein Heft. Gib ihn anschließend zur Kontrolle hier ein.</p>${i===4?'<p class="drawing-note">Hinweis: Hochzahlen kannst du mit ^ eingeben, zum Beispiel x^4.</p>':''}<div class="formula-entry"><label for="bonus-formula">f′(x) =</label><input id="bonus-formula" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Funktionsterm" value="${esc(t.formula)}" ${t.formulaOK?'disabled':''}>${!t.formulaOK?'<button class="btn primary" data-action="formula-check">Term überprüfen</button>':''}</div><p class="feedback ${t.formulaOK?'ok':t.formulaTried?'no':''}" role="status">${t.formulaOK?'Richtig!':t.formulaTried?'Noch nicht richtig. Lies den Graphen bei x = 1 und x = 2 ab.':''}</p></section>`:''}${bonusNav(ready)}`;
  if(d.formula)installDrawing({f:d.source,options:d.options,b:d.b},t);
 }
 function bonusAction(action,b){
  const i=page-bonusStart,t=bonus.choices[i];
  if(action==='bonus-next'){page++;render(true);return;}
- if(action==='bonus-home'){page=stations.length;render(true);return;}
+ if(action==='bonus-home'){page=mainFinishPage;render(true);return;}
  if(action==='bonus-check'&&t.selected!==null){if(t.selected===bonusTasks[i].correct){t.solved=true;t.wrong=null;}else t.wrong=t.selected;render();if(t.solved)window.scrollTo(0,0);return;}
  if(action==='retry'&&t.wrong!==null){t.wrong=null;t.selected=null;render();app.querySelector('input[name="bonus-choice"]').focus({preventScroll:true});return;}
  if(action==='formula-check'){t.formula=document.getElementById('bonus-formula').value;t.formulaOK=correctFormula(t.formula,i);t.formulaTried=true;render();return;}
